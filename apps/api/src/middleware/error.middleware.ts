@@ -62,6 +62,14 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
     status: 400,
     message: "One or more students do not belong to this class.",
   },
+  DUPLICATE_STUDENT_RECORD: {
+    status: 400,
+    message: "Duplicate student records are not allowed.",
+  },
+  ATTENDANCE_INCOMPLETE: {
+    status: 400,
+    message: "Attendance must include every student in the class exactly once.",
+  },
   STUDENT_NOT_FOUND: { status: 404, message: "Student profile not found." },
   REPORT_DEPARTMENT_FORBIDDEN: {
     status: 403,
@@ -283,6 +291,14 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
   CLAIM_NOT_PENDING: {
     status: 409,
     message: "This claim is no longer pending.",
+  },
+  CLAIM_NOT_APPROVED: {
+    status: 409,
+    message: "An approved claim is required before this item can be marked returned.",
+  },
+  ITEM_NOT_RETURNED: {
+    status: 409,
+    message: "This item has not been marked as returned yet.",
   },
   CLAIM_ANSWERS_INVALID: {
     status: 400,

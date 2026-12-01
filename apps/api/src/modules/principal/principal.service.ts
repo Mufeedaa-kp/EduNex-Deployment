@@ -1,12 +1,12 @@
 
 
-import { eq, and } from "drizzle-orm";
+import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../config/database.js";
 import { auth } from "../../auth.js";
 import { user } from "../../db/schema/auth-schema.js";
 import { staff } from "../../db/schema/staff-schema.js";
 import type { CreateHodInput } from "../hod/hod.validation.js";
-import { departments } from "../../db/schema/others-schema.js";
+import { departments, events, issues } from "../../db/schema/others-schema.js";
 import { roles, userRoles } from "../../db/schema/rbac-schema.js";
 import { randomBytes } from "node:crypto";
 import type { CreateStaffInput } from "../staff/staff.validation.js";
@@ -305,4 +305,174 @@ export const getDepartments = async () => {
     })
     .from(departments)
     .orderBy(departments.name);
+};
+
+export const getPrincipalDashboardOverview = async (userId: string) => {
+  const profile = await getStaffProfile(userId);
+
+  const [studentCount] = await db
+    .select({ total: count() })
+    .from(StudentProfile)
+    .where(eq(StudentProfile.isDeleted, false));
+
+  const [facultyCount] = await db
+    .select({ total: count() })
+    .from(staff)
+    .where(and(eq(staff.isActive, true), inArray(staff.role, ["faculty", "hod"])));
+
+  const [departmentCount] = await db
+    .select({ total: count() })
+    .from(departments);
+
+  const [pendingApprovalsCount] = await db
+    .select({ total: count() })
+    .from(events)
+    .where(eq(events.status, "pending"));
+
+  const studentsByDept = await db
+    .select({
+      departmentId: departments.id,
+      departmentName: departments.name,
+      students: count(StudentProfile.id),
+    })
+    .from(departments)
+    .leftJoin(
+      StudentProfile,
+      and(
+        eq(StudentProfile.departmentId, departments.id),
+        eq(StudentProfile.isDeleted, false),
+      ),
+    )
+    .groupBy(departments.id, departments.name)
+    .orderBy(departments.name);
+
+  const facultyByDept = await db
+    .select({
+      departmentId: departments.id,
+      departmentName: departments.name,
+      faculty: count(staff.id),
+    })
+    .from(departments)
+    .leftJoin(
+      staff,
+      and(
+        eq(staff.departmentId, departments.id),
+        eq(staff.isActive, true),
+        inArray(staff.role, ["faculty", "hod"]),
+      ),
+    )
+    .groupBy(departments.id, departments.name)
+    .orderBy(departments.name);
+
+  const hodByDept = await db
+    .select({
+      departmentId: departments.id,
+      hodName: user.name,
+    })
+    .from(departments)
+    .leftJoin(
+      staff,
+      and(
+        eq(staff.departmentId, departments.id),
+        eq(staff.isActive, true),
+        eq(staff.role, "hod"),
+      ),
+    )
+    .leftJoin(user, eq(staff.userId, user.id));
+
+  const hodMap = new Map<number, string>();
+  for (const row of hodByDept) {
+    if (row.hodName && !hodMap.has(row.departmentId)) {
+      hodMap.set(row.departmentId, row.hodName);
+    }
+  }
+
+  const facultyMap = new Map(facultyByDept.map((r) => [r.departmentId, r.faculty]));
+  const studentMap = new Map(studentsByDept.map((r) => [r.departmentId, r.students]));
+
+  const departmentSummaries = studentsByDept.map((d) => ({
+    departmentId: d.departmentId,
+    departmentName: d.departmentName,
+    hodName: hodMap.get(d.departmentId) ?? null,
+    facultyCount: facultyMap.get(d.departmentId) ?? 0,
+    studentCount: studentMap.get(d.departmentId) ?? 0,
+  }));
+
+  const pendingEvents = await db
+    .select({
+      id: events.id,
+      title: events.title,
+      createdAt: events.createdAt,
+    })
+    .from(events)
+    .where(eq(events.status, "pending"))
+    .orderBy(desc(events.createdAt))
+    .limit(5);
+
+  const openIssues = await db
+    .select({
+      id: issues.id,
+      title: issues.title,
+      createdAt: issues.createdAt,
+    })
+    .from(issues)
+    .where(inArray(issues.status, ["open", "in_progress"]))
+    .orderBy(desc(issues.createdAt))
+    .limit(5);
+
+  const facultyOverview = await db
+    .select({
+      id: staff.id,
+      name: user.name,
+      departmentName: departments.name,
+      designation: staff.designation,
+      role: staff.role,
+    })
+    .from(staff)
+    .innerJoin(user, eq(staff.userId, user.id))
+    .leftJoin(departments, eq(staff.departmentId, departments.id))
+    .where(and(eq(staff.isActive, true), inArray(staff.role, ["faculty", "hod"])))
+    .orderBy(user.name)
+    .limit(8);
+
+  return {
+    staffId: profile?.id ?? null,
+    employeeId: profile?.employeeId ?? null,
+    role: profile?.role ?? "super-admin",
+    designation: profile?.designation ?? "Super Admin",
+    stats: {
+      totalStudents: studentCount.total,
+      totalFaculty: facultyCount.total,
+      totalDepartments: departmentCount.total,
+      pendingApprovals: pendingApprovalsCount.total,
+    },
+    studentsPerDepartment: departmentSummaries.map((d) => ({
+      name: d.departmentName,
+      students: d.studentCount,
+    })),
+    facultyByDepartment: departmentSummaries.map((d) => ({
+      name: d.departmentName,
+      value: d.facultyCount,
+    })),
+    departmentSummaries,
+    needsAttention: {
+      pendingEventApprovals: pendingEvents.map((e) => ({
+        id: e.id,
+        title: e.title,
+        createdAt: e.createdAt,
+      })),
+      openIssues: openIssues.map((i) => ({
+        id: i.id,
+        title: i.title,
+        createdAt: i.createdAt,
+      })),
+    },
+    facultyOverview: facultyOverview.map((f) => ({
+      id: f.id,
+      name: f.name,
+      departmentName: f.departmentName,
+      designation: f.designation,
+      role: f.role,
+    })),
+  };
 };

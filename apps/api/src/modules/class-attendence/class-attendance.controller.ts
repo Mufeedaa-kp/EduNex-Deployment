@@ -77,7 +77,18 @@ export const saveAttendanceController: RequestHandler =
 export const getMyAttendanceSummaryController: RequestHandler =
   async (req, res, next) => {
     try {
-      const data = await getStudentAttendanceSummary(getUserId(res));
+      const semesterRaw = req.query.semester;
+      const semester =
+        semesterRaw === "all"
+          ? "all"
+          : semesterRaw === undefined || semesterRaw === ""
+            ? undefined
+            : Number(semesterRaw);
+      if (semester !== undefined && semester !== "all" && (!Number.isInteger(semester) || semester < 1 || semester > 12)) {
+        res.status(400).json({ success: false, message: "Semester must be 1-12 or 'all'." });
+        return;
+      }
+      const data = await getStudentAttendanceSummary(getUserId(res), semester);
 
       res.status(200).json({
         success: true,

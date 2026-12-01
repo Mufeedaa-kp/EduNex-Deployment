@@ -51,6 +51,7 @@ export interface IssueResponseItem {
   authorName: string | null;
   body: string;
   createdAt: string;
+  isMine: boolean;
 }
 
 export interface IssuePagination {

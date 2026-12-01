@@ -5,6 +5,7 @@
 import { useEffect } from "react";
 import { usePathname, useRouter } from "next/navigation";
 
+import PageLoader from "@/components/ui/page-loader";
 import { useAccess } from "@/lib/navigation/access";
 import { NAV } from "@/lib/navigation/nav";
 import { getDashboardPath } from "@/features/auth/api/me";
@@ -92,11 +93,7 @@ const deniedAccessDestination = isPrincipalAdmin
   }, [redirectTo, router]);
 
   if (isPending || loginRequired || redirectTo) {
-    return (
-      <p className="p-10 text-text-muted">
-        Checking access...
-      </p>
-    );
+    return <PageLoader />;
   }
 
   if (isError || !me) {

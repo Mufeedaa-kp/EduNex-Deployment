@@ -18,10 +18,10 @@ export default function ClaimList({ portal, studentStyle = false }: { portal: Lo
   const { data, isLoading, isError } = useMyClaimsQuery();
   const withdraw = useWithdrawClaimMutation();
 
-  if (isLoading) return <p className="text-sm text-text-muted">Loading claims...</p>;
+  if (isLoading) return <p className="text-sm text-text-muted" role="status">Loading claims...</p>;
   if (isError) {
     return (
-      <p className="text-sm text-red-600">
+      <p className="text-sm text-red-600" role="alert">
         {getLostFoundErrorMessage(isError)}
       </p>
     );

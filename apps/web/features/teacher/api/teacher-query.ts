@@ -15,6 +15,12 @@ export interface TeacherDashboard {
   totalStudents: number;
   totalMaterials: number;
   totalSemesters: number;
+  totalSubjects?: number;
+  sessionsThisMonth?: number;
+  subjects?: Array<{ subjectId: number; name: string; code: string; semester: number; attendancePercentage: number; lastSessionDate: string | null }>;
+  sessionsLast30Days?: Array<{ date: string; sessions: number }>;
+  recentMaterials?: Array<{ id: number; title: string; createdAt: string; visibility: string }>;
+  latestIssues?: Array<{ id: number; title: string; status: string; createdAt: string }>;
 }
 
 export interface TeacherClass {
@@ -118,10 +124,17 @@ interface PaginatedApiResponse<T> extends ApiResponse<T> {
 
 export const teacherApi = {
   getDashboard: async () => {
-    const response = await api.get<ApiResponse<TeacherDashboard>>(
-      "/teacher/dashboard"
-    );
-    return response.data.data;
+    const response = await api.get<ApiResponse<TeacherDashboard>>("/teacher/dashboard");
+    const d = response.data.data;
+    return {
+      ...d,
+      totalSubjects: d.totalSubjects ?? 0,
+      sessionsThisMonth: d.sessionsThisMonth ?? 0,
+      subjects: d.subjects ?? [],
+      sessionsLast30Days: d.sessionsLast30Days ?? [],
+      recentMaterials: d.recentMaterials ?? [],
+      latestIssues: d.latestIssues ?? [],
+    } as TeacherDashboard;
   },
 
   getClasses: async () => {

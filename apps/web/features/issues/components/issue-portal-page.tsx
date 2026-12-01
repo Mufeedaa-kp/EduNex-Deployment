@@ -56,7 +56,7 @@ export default function IssuePortalPage({
   const [search, setSearch] = useState("");
 
   useRegisterHeaderSearch(
-    portal === "student" && view === "list"
+    view === "list"
       ? { value: search, onChange: setSearch, placeholder: "Search title or description" }
       : null,
   );
@@ -85,7 +85,7 @@ export default function IssuePortalPage({
           isReady={isReady}
           search={search}
           onSearchChange={setSearch}
-          showSearchInput={portal !== "student"}
+          showSearchInput={false}
         />
       )}
       {view === "new" && canCreate && <IssueForm portal={portal} studentStyle={portal === "student"} />}

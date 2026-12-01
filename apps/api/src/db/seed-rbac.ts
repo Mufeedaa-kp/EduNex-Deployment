@@ -128,6 +128,7 @@ const rolePermissionMap: Record<string, string[]> = {
     "department:view",
     "club:view",
     "event:view",
+    "attendance:view",
     "announcement:view",
     "certificate:view",
     "subject:view",

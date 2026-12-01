@@ -49,7 +49,7 @@ export default function ItemDetail({ itemId, studentStyle = false }: { itemId: n
   if (isLoading) return <p className="text-sm text-text-muted">Loading item...</p>;
   if (isError || !item) {
     return (
-      <p className="text-sm text-red-600">
+      <p className="text-sm text-red-600" role="alert">
         This item could not be found or you do not have access to it.
       </p>
     );

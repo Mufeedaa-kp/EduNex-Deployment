@@ -29,6 +29,7 @@ attendanceRouter.post(
 attendanceRouter.get(
   "/student",
   requireAuth,
+  rbac("attendance", "view"),
   getStudentAttendanceController,
 );
 

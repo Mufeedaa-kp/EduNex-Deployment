@@ -130,7 +130,7 @@ export default function LostFoundPortalPage({
   const [search, setSearch] = useState("");
 
   useRegisterHeaderSearch(
-    portal === "student" && view === "list"
+    view === "list"
       ? { value: search, onChange: setSearch, placeholder: "Search items or places" }
       : null,
   );
@@ -150,7 +150,7 @@ export default function LostFoundPortalPage({
           portal={portal}
           search={search}
           onSearchChange={setSearch}
-          showSearchInput={portal !== "student"}
+          showSearchInput={false}
           studentStyle={portal === "student"}
         />
       )}

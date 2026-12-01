@@ -5,8 +5,11 @@ import {
   count,
   desc,
   eq,
+  gte,
   ilike,
+  inArray,
   or,
+  sql,
   type SQL,
 } from "drizzle-orm";
 
@@ -15,8 +18,15 @@ import { staff } from "../../db/schema/staff-schema.js";
 import { StudentProfile } from "../../db/schema/student-profile.js";
 import {
   departments,
+  issues,
   resources,
 } from "../../db/schema/others-schema.js";
+import {
+  classAttendance,
+  classSessions,
+  facultySubjects,
+  subjects,
+} from "../../db/schema/attendance-schema.js";
 import { notifyMany } from "../../lib/notify.js";
 import {
   deleteResourceFile,
@@ -98,17 +108,97 @@ export async function getTeacherDashboard(userId: string) {
   const [materialCount] = await db
     .select({ total: count() })
     .from(resources)
-    .where(
-      eq(resources.departmentId, teacher.departmentId),
-    );
+    .where(eq(resources.departmentId, teacher.departmentId));
 
-  const semesters = await getTeacherClasses(userId);
+  const [subjectCount] = await db
+    .select({ total: count() })
+    .from(facultySubjects)
+    .where(eq(facultySubjects.staffId, teacher.id));
+
+  const monthStart = new Date();
+  monthStart.setDate(1);
+  monthStart.setHours(0, 0, 0, 0);
+  const monthStartStr = monthStart.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+  const [sessionsThisMonth] = await db
+    .select({ total: count() })
+    .from(classSessions)
+    .where(and(eq(classSessions.takenBy, teacher.id), gte(classSessions.sessionDate, monthStartStr)));
+
+  const mySubjects = await db
+    .select({
+      subjectId: subjects.id,
+      name: subjects.name,
+      code: subjects.code,
+      semester: subjects.semester,
+      attended: sql<number>`count(*) filter (where ${classAttendance.status} in ('present','late'))`.mapWith(Number),
+      total: count(classAttendance.id).mapWith(Number),
+      lastSessionDate: sql<string | null>`max(${classSessions.sessionDate})`,
+    })
+    .from(facultySubjects)
+    .innerJoin(subjects, eq(facultySubjects.subjectId, subjects.id))
+    .leftJoin(classSessions, eq(classSessions.subjectId, subjects.id))
+    .leftJoin(classAttendance, eq(classAttendance.sessionId, classSessions.id))
+    .where(eq(facultySubjects.staffId, teacher.id))
+    .groupBy(subjects.id, subjects.name, subjects.code, subjects.semester)
+    .orderBy(subjects.semester, subjects.name);
+
+  const thirtyDaysAgo = new Date();
+  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
+  const from = thirtyDaysAgo.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
+
+  const sessionsByDay = await db
+    .select({
+      date: classSessions.sessionDate,
+      sessions: count().mapWith(Number),
+    })
+    .from(classSessions)
+    .where(and(eq(classSessions.takenBy, teacher.id), gte(classSessions.sessionDate, from)))
+    .groupBy(classSessions.sessionDate)
+    .orderBy(classSessions.sessionDate);
+
+  const recentMaterials = await db
+    .select({
+      id: resources.id,
+      title: resources.title,
+      createdAt: resources.createdAt,
+      visibility: resources.visibility,
+    })
+    .from(resources)
+    .where(eq(resources.departmentId, teacher.departmentId))
+    .orderBy(desc(resources.createdAt))
+    .limit(5);
+
+  const latestIssues = await db
+    .select({
+      id: issues.id,
+      title: issues.title,
+      status: issues.status,
+      createdAt: issues.createdAt,
+    })
+    .from(issues)
+    .where(and(eq(issues.reportedBy, userId), inArray(issues.status, ["open", "in_progress"])))
+    .orderBy(desc(issues.createdAt))
+    .limit(5);
 
   return {
     teacher,
     totalStudents: studentCount.total,
     totalMaterials: materialCount.total,
-    totalSemesters: semesters.length,
+    totalSemesters: (await getTeacherClasses(userId)).length,
+    totalSubjects: subjectCount.total,
+    sessionsThisMonth: sessionsThisMonth.total,
+    subjects: mySubjects.map((s) => ({
+      subjectId: s.subjectId,
+      name: s.name,
+      code: s.code,
+      semester: s.semester,
+      attendancePercentage: s.total > 0 ? Math.round((s.attended * 1000) / s.total) / 10 : 0,
+      lastSessionDate: s.lastSessionDate,
+    })),
+    sessionsLast30Days: sessionsByDay,
+    recentMaterials,
+    latestIssues,
   };
 }
 

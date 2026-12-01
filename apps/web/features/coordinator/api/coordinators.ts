@@ -176,3 +176,18 @@ export type CoordinatorClubMembersResult = {
   members: CoordinatorClubMember[];
   pagination: Pagination;
 };
+
+export type CoordinatorDashboard = {
+  clubs: Array<{ id: number; name: string }>;
+  selectedClubId: number | null;
+  stats: { pendingMembershipRequests: number; pendingEventRequests: number; memberCount: number };
+  membersJoinedPerMonth: Array<{ month: string; members: number }>;
+  upcomingEvents: Array<{ id: number; title: string; status: string; startTime: string; clubName: string }>;
+  eventsByStatus: Array<{ name: string; value: number }>;
+};
+
+export const getCoordinatorDashboard = async (): Promise<CoordinatorDashboard> => {
+  const { data } = await api.get<ApiResponse<CoordinatorDashboard>>("/coordinator/dashboard");
+  if (!data.success) throw new Error(data.message || "Failed to fetch coordinator dashboard.");
+  return data.data;
+};

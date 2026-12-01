@@ -3,6 +3,7 @@ import type { Request, Response } from "express"
 import asyncHandler from "../../middleware/asyncHandler.js"
 import {
   getStaffProfile,
+  getPrincipalDashboardOverview,
   createHod,
   createStaffAccount,
   createStudentAccount,
@@ -52,18 +53,12 @@ export const GetPrincipalDashboard = asyncHandler(
       });
     }
 
-   
-    const profile = await getStaffProfile(user.id);
+    const data = await getPrincipalDashboardOverview(user.id);
 
     return res.status(200).json({
       success: true,
       message: "Principal dashboard fetched successfully.",
-      data: {
-        staffId: profile?.id ?? null,
-        employeeId: profile?.employeeId ?? null,
-        role: profile?.role ?? "super-admin",
-        designation: profile?.designation ?? "Super Admin",
-      },
+      data,
     });
   },
 );

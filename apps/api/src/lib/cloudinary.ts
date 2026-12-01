@@ -6,14 +6,14 @@ export type UploadedResourceFile = {
   buffer: Buffer;
   originalname: string;
   mimetype: string;
-};
+}
 
 export type StoredResourceFile = {
   secureUrl: string;
   publicId: string;
   resourceType: string;
   bytes: number;
-};
+}
 
 const DOCUMENT_EXTENSIONS = new Set([
   "pdf",

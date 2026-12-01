@@ -227,6 +227,7 @@ const buildDetail = (
 const buildResponseItem = (
   row: IssueResponseRow,
   names: Map<string, string>,
+  viewerId: string,
 ): IssueResponseItem => ({
   id: row.id,
   issueId: row.issueId,
@@ -234,6 +235,7 @@ const buildResponseItem = (
   authorName: names.get(row.authorId) ?? null,
   body: row.body,
   createdAt: row.createdAt,
+  isMine: row.authorId === viewerId,
 });
 
 const loadVisibleIssue = async (
@@ -406,7 +408,7 @@ export const getIssueById = async (
   return {
     issue: buildDetail(row, viewerId, names),
     responses: responseRows.map((response) =>
-      buildResponseItem(response, names),
+      buildResponseItem(response, names, viewerId),
     ),
   };
 };
@@ -415,16 +417,11 @@ export const addIssueResponse = async ({
   issueId,
   viewerId,
   body,
-  close,
 }: AddIssueResponseParams): Promise<{
   response: IssueResponseItem;
   issue: IssueDetail;
 }> => {
   const issue = await loadVisibleIssue(issueId, viewerId);
-
-  if (close === true) {
-    fail("ISSUE_RESOLUTION_FORBIDDEN");
-  }
 
   const isSender = issue.reportedBy === viewerId;
   const isRecipient = issue.assignedTo === viewerId;
@@ -468,7 +465,7 @@ export const addIssueResponse = async ({
   const names = await getNameMap([viewerId]);
 
   return {
-    response: buildResponseItem(saved, names),
+    response: buildResponseItem(saved, names, viewerId),
     issue: await loadIssueDetail(issueId, viewerId),
   };
 };
@@ -494,7 +491,7 @@ export const resolveIssue = async ({
         status,
         resolvedBy: viewerId,
         resolvedAt: now,
-        response: note ?? null,
+        response: null,
         updatedAt: now,
       })
       .where(

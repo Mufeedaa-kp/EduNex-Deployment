@@ -10,7 +10,13 @@ import {
   subjects,
 } from "../../db/schema/attendance-schema.js";
 
-export const MIN_ATTENDANCE_PERCENT = 75;
+import {
+  MIN_ATTENDANCE_PERCENT,
+  attendancePercentage,
+  isBelowAttendanceMinimum,
+} from "../attendance-shared/attendance-math.js";
+
+export { MIN_ATTENDANCE_PERCENT };
 
 export type AttendanceStatus = "present" | "absent" | "late";
 
@@ -183,9 +189,17 @@ export async function saveAttendance(
       ),
     );
   const allowedIds = new Set(classStudents.map((student) => student.id));
+  const recordIds = input.records.map((record) => record.studentId);
+  const uniqueRecordIds = new Set(recordIds);
 
-  if (input.records.some((record) => !allowedIds.has(record.studentId))) {
+  if (uniqueRecordIds.size !== recordIds.length) {
+    throw new Error("DUPLICATE_STUDENT_RECORD");
+  }
+  if (recordIds.some((id) => !allowedIds.has(id))) {
     throw new Error("STUDENT_NOT_IN_CLASS");
+  }
+  if (recordIds.length !== allowedIds.size || classStudents.some((s) => !uniqueRecordIds.has(s.id))) {
+    throw new Error("ATTENDANCE_INCOMPLETE");
   }
 
   return db.transaction(async (tx) => {
@@ -233,9 +247,12 @@ export async function saveAttendance(
 }
 
 // Student view: attendance per subject plus the overall percentage.
-export async function getStudentAttendanceSummary(userId: string) {
+export async function getStudentAttendanceSummary(
+  userId: string,
+  semester?: number | "all",
+) {
   const [student] = await db
-    .select({ id: StudentProfile.id })
+    .select({ id: StudentProfile.id, semester: StudentProfile.semester })
     .from(StudentProfile)
     .where(
       and(
@@ -246,6 +263,13 @@ export async function getStudentAttendanceSummary(userId: string) {
     .limit(1);
 
   if (!student) throw new Error("STUDENT_NOT_FOUND");
+
+  const effectiveSemester = semester === "all" ? undefined : (semester ?? student.semester);
+
+  const conditions = [eq(classAttendance.studentId, student.id)];
+  if (effectiveSemester !== undefined) {
+    conditions.push(eq(subjects.semester, effectiveSemester));
+  }
 
   const rows = await db
     .select({
@@ -258,22 +282,16 @@ export async function getStudentAttendanceSummary(userId: string) {
       ),
     })
     .from(classAttendance)
-    .innerJoin(
-      classSessions,
-      eq(classAttendance.sessionId, classSessions.id),
-    )
+    .innerJoin(classSessions, eq(classAttendance.sessionId, classSessions.id))
     .innerJoin(subjects, eq(classSessions.subjectId, subjects.id))
-    .where(eq(classAttendance.studentId, student.id))
+    .where(and(...conditions))
     .groupBy(subjects.id, subjects.name, subjects.code)
     .orderBy(asc(subjects.name));
 
-  const percent = (attended: number, total: number) =>
-    total === 0 ? 0 : Math.round((attended / total) * 1000) / 10;
-
   const subjectsSummary = rows.map((row) => ({
     ...row,
-    percentage: percent(row.attended, row.total),
-    belowMinimum: percent(row.attended, row.total) < MIN_ATTENDANCE_PERCENT,
+    percentage: attendancePercentage(row.attended, row.total),
+    belowMinimum: isBelowAttendanceMinimum(row.attended, row.total),
   }));
 
   const totalClasses = rows.reduce((sum, row) => sum + row.total, 0);
@@ -281,10 +299,11 @@ export async function getStudentAttendanceSummary(userId: string) {
 
   return {
     minimumPercentage: MIN_ATTENDANCE_PERCENT,
+    selectedSemester: effectiveSemester ?? "all",
     overall: {
       total: totalClasses,
       attended: totalAttended,
-      percentage: percent(totalAttended, totalClasses),
+      percentage: attendancePercentage(totalAttended, totalClasses),
     },
     subjects: subjectsSummary,
   };

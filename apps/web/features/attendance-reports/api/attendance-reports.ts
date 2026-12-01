@@ -79,6 +79,7 @@ export interface StudentReportListResult {
 
 export interface OverviewParams {
   semester?: number;
+  departmentId?: number;
 }
 
 export interface StudentReportParams extends OverviewParams {

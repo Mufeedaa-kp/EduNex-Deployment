@@ -9,6 +9,7 @@ import {
 import {
   createCoordinator,
   getCoordinatorAssignments,
+  getCoordinatorDashboard,
   getCoordinatorStatus,
   updateCoordinator,
   deactivateCoordinator,
@@ -131,6 +132,15 @@ export const useCoordinatorStatusQuery = () => {
   return useQuery({
     queryKey: ["coordinator", "status"],
     queryFn: getCoordinatorStatus,
+    retry: retryUnlessAuthError,
+  });
+};
+
+export const useCoordinatorDashboardQuery = (enabled = true) => {
+  return useQuery({
+    queryKey: ["coordinator", "dashboard"],
+    queryFn: getCoordinatorDashboard,
+    enabled,
     retry: retryUnlessAuthError,
   });
 };

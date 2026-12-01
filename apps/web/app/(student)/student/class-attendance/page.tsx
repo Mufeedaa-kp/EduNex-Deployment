@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { isAxiosError } from "axios";
 
 import Badge from "@/components/ui/badge";
@@ -7,7 +8,9 @@ import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import PageContainer from "@/components/ui/page-container";
 import PageHeader from "@/components/ui/page-header";
+import PageLoader from "@/components/ui/page-loader";
 import { ResponsiveDataTable, type DataTableColumn } from "@/components/ui/data-table";
+import Select from "@/components/ui/select";
 import { useAccess } from "@/lib/navigation/access";
 import { useMyClassAttendanceSummaryQuery } from "@/features/class-attendance/api/class-attendance-query";
 
@@ -34,14 +37,16 @@ function getErrorMessage(error: unknown): string {
 export default function StudentClassAttendancePage() {
   const { can, isPending: accessPending } = useAccess();
   const allowed = can("class_attendance", "view_own");
+  const [semester, setSemester] = useState<string>("");
 
+  const semesterParam = semester === "all" ? "all" : semester ? Number(semester) : undefined;
   const { data, isLoading, isError, error, refetch } =
-    useMyClassAttendanceSummaryQuery(allowed);
+    useMyClassAttendanceSummaryQuery(allowed, semesterParam);
 
   if (accessPending) {
     return (
       <PageContainer className="space-y-4 py-6 sm:py-8">
-        <p className="text-text-muted">Checking access...</p>
+        <PageLoader />
       </PageContainer>
     );
   }
@@ -105,6 +110,18 @@ export default function StudentClassAttendancePage() {
         eyebrow="Attendance"
         title="My Attendance"
         description={`Your subject-wise class attendance. Minimum required: ${minimumPercentage}%.`}
+        action={
+          <Select
+            value={semester}
+            onChange={(e) => setSemester(e.target.value)}
+            className="w-full sm:w-44"
+            aria-label="Select semester"
+          >
+            <option value="">Current semester</option>
+            <option value="all">All semesters</option>
+            {[1,2,3,4,5,6,7,8].map((s) => <option key={s} value={s}>Semester {s}</option>)}
+          </Select>
+        }
       />
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

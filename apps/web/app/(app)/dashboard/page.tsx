@@ -20,14 +20,20 @@ export default function DashboardPage() {
   } = useAccess();
 
   const isPrincipalAdmin = isSuperAdmin || hasRole("super-admin");
+  const isCoordinatorMode =
+    !isSuperAdmin && !hasRole("hod") && !hasRole("faculty") && mode === "coordinator";
 
   useEffect(() => {
     if (me && isPrincipalAdmin) router.replace("/principal");
-  }, [me, isPrincipalAdmin, router]);
+    if (me && isCoordinatorMode) router.replace("/club-coordinator");
+  }, [me, isPrincipalAdmin, isCoordinatorMode, router]);
 
   if (!me) return null;
   if (isPrincipalAdmin) {
     return <p className="py-10 text-text-muted">Opening Principal dashboard...</p>;
+  }
+  if (isCoordinatorMode) {
+    return <p className="py-10 text-text-muted">Opening coordinator dashboard...</p>;
   }
 
   const cards = navItems.filter((item) => item.href !== "/dashboard");

@@ -28,7 +28,13 @@ import type {
   SubjectsQuery,
 } from "./attendance-reports.validation.js";
 
-export const MIN_ATTENDANCE_PERCENT = 75;
+import {
+  MIN_ATTENDANCE_PERCENT,
+  attendancePercentage,
+  isBelowAttendanceMinimum,
+} from "../attendance-shared/attendance-math.js";
+
+export { MIN_ATTENDANCE_PERCENT };
 
 type DepartmentScope =
   | { kind: "all" }
@@ -53,8 +59,6 @@ type StudentStatsRow = {
   percentage: number;
   belowThreshold: boolean;
 };
-
-const roundPercentage = (value: number) => Math.round(value * 100) / 100;
 
 const attendedExpression = sql<number>`
   count(*) filter (where ${classAttendance.status} in ('present', 'late'))
@@ -286,7 +290,7 @@ export async function getOverview(access: Access, query: OverviewQuery) {
     students: rows.length,
     attended,
     total,
-    averagePercentage: total > 0 ? roundPercentage((attended * 100) / total) : 0,
+    averagePercentage: attendancePercentage(attended, total),
     belowThreshold: rows.filter((row) => row.belowThreshold).length,
   };
 }
@@ -387,11 +391,12 @@ export async function getStudentReport(
     overall: {
       attended,
       total,
-      percentage: total > 0 ? roundPercentage((attended * 100) / total) : 0,
+      percentage: attendancePercentage(attended, total),
     },
     subjects: rows.map((row) => ({
       ...row,
-      belowThreshold: row.total > 0 && row.percentage < MIN_ATTENDANCE_PERCENT,
+      percentage: attendancePercentage(row.attended, row.total),
+      belowThreshold: isBelowAttendanceMinimum(row.attended, row.total),
     })),
   };
 }
@@ -433,6 +438,7 @@ export async function getSubjectAverages(
 
   return rows.map((row) => ({
     ...row,
-    belowThreshold: row.total > 0 && row.percentage < MIN_ATTENDANCE_PERCENT,
+    percentage: attendancePercentage(row.attended, row.total),
+    belowThreshold: isBelowAttendanceMinimum(row.attended, row.total),
   }));
 }

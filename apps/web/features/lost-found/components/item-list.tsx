@@ -26,7 +26,7 @@ export default function ItemList({
   portal,
   search: controlledSearch,
   onSearchChange,
-  showSearchInput = true,
+  showSearchInput = false,
   studentStyle = false,
 }: {
   portal: LostFoundPortal;
@@ -62,15 +62,7 @@ export default function ItemList({
 
   return (
     <div className="space-y-6">
-      <div className={`grid gap-3 rounded-3xl border border-border bg-surface p-4 sm:grid-cols-2 ${showSearchInput ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
-        {showSearchInput && (
-          <input
-            value={search}
-            onChange={(event) => changeFilter(setSearch, event.target.value)}
-            placeholder="Search items or places"
-            className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-text lg:col-span-2"
-          />
-        )}
+      <div className="grid gap-3 rounded-3xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
 
         <select
           value={category}
@@ -109,12 +101,12 @@ export default function ItemList({
         </div>
       </div>
 
-      {isLoading && <p className="text-sm text-text-muted">Loading items...</p>}
+      {isLoading && <p className="text-sm text-text-muted" role="status">Loading items...</p>}
       {isError && (
-        <p className="text-sm text-red-600">Could not load lost &amp; found items.</p>
+        <p className="text-sm text-red-600" role="alert">Could not load lost &amp; found items.</p>
       )}
       {data?.items.length === 0 && (
-        <p className="text-sm text-text-muted">
+        <p className="text-sm text-text-muted" role="status">
           No items match these filters.
         </p>
       )}

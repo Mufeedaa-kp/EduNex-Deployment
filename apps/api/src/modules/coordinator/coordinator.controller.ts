@@ -2,7 +2,7 @@
 import type { Request, Response } from "express";
 
 import asyncHandler from "../../middleware/asyncHandler.js";
-import { getCoordinatorStatus } from "./coordinator.service.js";
+import { getCoordinatorDashboard, getCoordinatorStatus } from "./coordinator.service.js";
 import { coordinatorQuerySchema } from "./coordintaor.validation.js";
 
 export const getCoordinatorStatusController = asyncHandler(
@@ -39,6 +39,21 @@ export const getCoordinatorStatusController = asyncHandler(
       success: true,
       message: "Coordinator status fetched successfully.",
       data: result,
+    });
+  },
+);
+
+export const getCoordinatorDashboardController = asyncHandler(
+  async (_req: Request, res: Response) => {
+    const userId = res.locals.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, message: "Unauthorized." });
+    }
+    const data = await getCoordinatorDashboard(userId);
+    return res.status(200).json({
+      success: true,
+      message: "Coordinator dashboard fetched successfully.",
+      data,
     });
   },
 );

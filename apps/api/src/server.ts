@@ -27,14 +27,23 @@ import issuesRouter from "./modules/issues/issues.routes.js";
 import lostFoundRouter from "./modules/lost-and-found/lost-found.routes.js";
 
 const app = express();
+app.set("trust proxy", 1)
+
 const PORT = 5000;
+const webOrigins = (process.env.WEB_URL || "http://localhost:3000")
+.split(",")
+.map((origin) => origin.trim())
 
 app.use(
   cors({
-    origin: "http://localhost:3000",
+    origin: webOrigins,
     credentials: true,
   }),
 );
+
+app.get("/health", (_req, res) => {
+  res.json({ status: "ok" })
+})
 
 app.all("/api/auth/{*any}", toNodeHandler(auth));
 app.use(express.json());
@@ -72,6 +81,15 @@ app.use("/api", (_req, res) => {
 
 app.use(errorHandler);
 
-app.listen(PORT, () => {
+const server = app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
 });
+
+const shutdown = () => {
+  server.close(() => process.exit(0))
+  server.closeAllConnections()
+  setTimeout(() => process.exit(0), 10000).unref()
+}
+
+process.on("SIGTERM",shutdown)
+process.on("SIGINT",shutdown)

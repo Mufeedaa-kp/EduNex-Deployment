@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 
 import { Skeleton } from "@/components/ui/skeleton";
 
@@ -83,6 +84,14 @@ export default function ClaimList({ portal, studentStyle = false }: { portal: Lo
             <p className="mt-3 text-sm text-text-muted">
               {claim.decisionNote}
             </p>
+          )}
+
+          {claim.photos.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {claim.photos.map((photo, index) => (
+                <Image key={photo.publicId ?? `${claim.id}-${index}`} src={photo.url} alt={`Your proof ${index + 1}`} width={96} height={72} unoptimized className="h-16 w-20 rounded-lg border border-border object-cover" />
+              ))}
+            </div>
           )}
 
           {claim.status === "pending" && (

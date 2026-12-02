@@ -105,7 +105,7 @@ export const lostFoundItems = pgTable(
     ),
     check(
       "lost_found_items_photos_check",
-      sql`jsonb_array_length(photos) BETWEEN 1 AND 3`,
+      sql`jsonb_array_length(photos) BETWEEN 0 AND 3`,
     ),
     check(
       "lost_found_items_questions_check",
@@ -130,6 +130,7 @@ export const lostFoundClaims = pgTable(
     itemId: bigint("item_id", { mode: "number" }).notNull(),
     claimantUserId: text("claimant_user_id").notNull(),
     answers: jsonb("answers").$type<LostFoundClaimAnswer[]>().notNull(),
+    photos: jsonb("photos").$type<LostFoundPhoto[]>().default([]).notNull(),
     status: varchar("status", { length: 20 }).default("pending").notNull(),
     decisionNote: text("decision_note"),
     decidedBy: text("decided_by"),
@@ -164,6 +165,10 @@ export const lostFoundClaims = pgTable(
     check(
       "lost_found_claims_status_check",
       sql`(status)::text = ANY ((ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying, 'withdrawn'::character varying])::text[])`,
+    ),
+    check(
+      "lost_found_claims_photos_check",
+      sql`jsonb_array_length(photos) BETWEEN 0 AND 3`,
     ),
     uniqueIndex("lost_found_claims_pending_item_claimant_key")
       .on(table.itemId, table.claimantUserId)

@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 
 import {
   getLostFoundErrorMessage,
@@ -23,6 +24,7 @@ export default function ClaimReviewPanel({
 }) {
   const decide = useDecideClaimMutation();
   const [error, setError] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ url: string; alt: string } | null>(null);
 
   const onDecide = async (
     claim: ClaimReview,
@@ -94,6 +96,19 @@ export default function ClaimReviewPanel({
               ))}
             </div>
 
+            {claim.photos.length > 0 && (
+              <div>
+                <p className="mb-2 text-xs font-medium text-text-muted">Proof photos</p>
+                <div className="flex flex-wrap gap-2">
+                  {claim.photos.map((photo, index) => (
+                    <button key={photo.publicId ?? `${claim.id}-${index}`} type="button" onClick={() => setPreview({ url: photo.url, alt: `Claim proof ${index + 1}` })} className="rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30">
+                      <Image src={photo.url} alt={`Claim proof ${index + 1}`} width={96} height={72} unoptimized className="h-16 w-20 rounded-lg border border-border object-cover" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {claim.decisionNote && (
               <p className="text-sm text-text-muted">{claim.decisionNote}</p>
             )}
@@ -123,6 +138,14 @@ export default function ClaimReviewPanel({
       })}
 
       {error && <p className="text-sm text-red-600">{error}</p>}
+      {preview && (
+        <div role="dialog" aria-modal="true" aria-label="Claim proof photo" className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4" onClick={() => setPreview(null)}>
+          <div className="max-w-3xl space-y-3" onClick={(e) => e.stopPropagation()}>
+            <Image src={preview.url} alt={preview.alt} width={1200} height={900} unoptimized className="max-h-[80vh] w-auto rounded-xl object-contain" />
+            <div className="flex justify-end"><button type="button" onClick={() => setPreview(null)} className="rounded-lg bg-surface px-4 py-2 text-sm text-text">Close</button></div>
+          </div>
+        </div>
+      )}
     </section>
   );
 }

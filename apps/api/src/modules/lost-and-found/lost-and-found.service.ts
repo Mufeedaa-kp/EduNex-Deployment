@@ -1,4 +1,4 @@
-import { and, asc, count, desc, eq, ilike, inArray, ne, or } from "drizzle-orm";
+﻿import { and, asc, count, desc, eq, ilike, inArray, ne, or } from "drizzle-orm";
 
 import { db } from "../../config/database.js";
 import { user } from "../../db/schema/auth-schema.js";
@@ -10,6 +10,18 @@ import {
   StudentProfile,
 } from "../../db/schema/index.js";
 import { notifyUser } from "../../lib/notify.js";
+
+const safeNotify = async (
+  userId: string | null | undefined,
+  payload: Parameters<typeof notifyUser>[1],
+): Promise<void> => {
+  if (!userId) return;
+  try {
+    await safeNotify(userId, payload);
+  } catch (error) {
+    console.error("[lost-found] notification failed", error);
+  }
+};
 import { can, loadAccess, type Access } from "../rbac/rbac.access.js";
 
 import type {
@@ -161,6 +173,7 @@ const buildClaimView = (row: ClaimRow): ClaimView => ({
   itemId: row.itemId,
   status: row.status as ClaimView["status"],
   answers: row.answers,
+  photos: (row.photos as ClaimView["photos"]) ?? [],
   decisionNote: row.decisionNote,
   decidedAt: row.decidedAt,
   createdAt: row.createdAt,
@@ -262,7 +275,7 @@ const loadDetail = async (item: ItemRow, actor: Actor): Promise<ItemDetail> => {
   const reviewer = canReview(actor, item);
   const names = await getNameMap([item.finderUserId]);
 
-  const [myClaimRow, allClaims, allAudit, claimCounts] = await Promise.all([
+  const [myClaimRow, allClaims, allAudit, claimCounts, myClaimStats] = await Promise.all([
     db
       .select()
       .from(lostFoundClaims)
@@ -272,6 +285,7 @@ const loadDetail = async (item: ItemRow, actor: Actor): Promise<ItemDetail> => {
           eq(lostFoundClaims.claimantUserId, actor.userId),
         ),
       )
+      .orderBy(desc(lostFoundClaims.createdAt))
       .limit(1),
     reviewer
       ? db
@@ -288,6 +302,15 @@ const loadDetail = async (item: ItemRow, actor: Actor): Promise<ItemDetail> => {
           .orderBy(asc(lostFoundAuditEvents.createdAt))
       : Promise.resolve([] as AuditRow[]),
     reviewer ? getClaimCounts([item.id]) : Promise.resolve(new Map<number, number>()),
+    db
+      .select({ status: lostFoundClaims.status })
+      .from(lostFoundClaims)
+      .where(
+        and(
+          eq(lostFoundClaims.itemId, item.id),
+          eq(lostFoundClaims.claimantUserId, actor.userId),
+        ),
+      ),
   ]);
 
   if (reviewer) {
@@ -303,9 +326,15 @@ const loadDetail = async (item: ItemRow, actor: Actor): Promise<ItemDetail> => {
     (question) => ({ id: question.id, prompt: question.prompt }),
   );
 
-  const expectedAnswers: ExpectedAnswer[] | null = reviewer
-    ? item.expectedAnswers
-    : null;
+  const expectedAnswers: ExpectedAnswer[] | null = reviewer ? item.expectedAnswers : null;
+  const claimAttemptsLeft = Math.max(0, 3 - myClaimStats.length);
+  const hasPendingClaim = myClaimStats.some((c) => c.status === "pending");
+
+  const [approvedClaim] = await db
+    .select({ id: lostFoundClaims.id })
+    .from(lostFoundClaims)
+    .where(and(eq(lostFoundClaims.itemId, item.id), eq(lostFoundClaims.status, "approved")))
+    .limit(1);
 
   return {
     ...buildItemListItem(
@@ -319,12 +348,11 @@ const loadDetail = async (item: ItemRow, actor: Actor): Promise<ItemDetail> => {
     verificationQuestions: questions,
     expectedAnswers,
     myClaim: myClaimRow[0] ? buildClaimView(myClaimRow[0]) : null,
-    claims: reviewer
-      ? allClaims.map((row) => buildClaimReview(row, item, names))
-      : null,
-    audit: reviewer
-      ? allAudit.map((row) => buildAuditEvent(row, names))
-      : null,
+    claims: reviewer ? allClaims.map((row) => buildClaimReview(row, item, names)) : null,
+    audit: reviewer ? allAudit.map((row) => buildAuditEvent(row, names)) : null,
+    claimAttemptsLeft,
+    hasPendingClaim,
+    hasApprovedClaim: !!approvedClaim,
   };
 };
 
@@ -479,7 +507,6 @@ export const createItem = async ({
 
   if (!actor.canCreate) fail("LOST_FOUND_FORBIDDEN");
 
-  if (photos.length < 1) fail("PHOTO_REQUIRED");
   if (photos.length > 3) fail("TOO_MANY_PHOTOS");
 
   const { verificationQuestions, expectedAnswers } = buildQuestionSet(
@@ -613,7 +640,7 @@ export const updateItem = async ({
   }
 
   for (const claimantId of autoRejectedClaimantIds) {
-    await notifyUser(claimantId, {
+    await safeNotify(claimantId, {
       title: "Claim update",
       message: `Your pending claim for "${item.title}" was closed because the item was closed.`,
       notificationType: "lost_found_decision",
@@ -629,10 +656,13 @@ export const submitClaim = async ({
   itemId,
   viewerId,
   answers,
+  photos,
 }: SubmitClaimParams): Promise<ClaimView> => {
   const actor = await loadActor(viewerId);
 
   if (!actor.canClaim) fail("LOST_FOUND_FORBIDDEN");
+  if (photos.length < 1) fail("CLAIM_PHOTO_REQUIRED");
+  if (photos.length > 3) fail("TOO_MANY_PHOTOS");
 
   const item = await loadItem(itemId);
 
@@ -673,6 +703,7 @@ export const submitClaim = async ({
       itemId,
       claimantUserId: viewerId,
       answers,
+      photos: photos as LostFoundPhoto[],
       status: "pending",
     })
     .returning();
@@ -685,7 +716,7 @@ export const submitClaim = async ({
     details: { questionIds: answers.map((answer) => answer.id) },
   });
 
-  await notifyUser(item.finderUserId, {
+  await safeNotify(item.finderUserId, {
     title: "Someone claimed your item",
     message: `A new claim was submitted for "${item.title}".`,
     notificationType: "lost_found_claim",
@@ -847,7 +878,7 @@ export const decideClaim = async ({
   });
 
   for (const other of result.autoRejected) {
-    await notifyUser(other.claimantUserId, {
+    await safeNotify(other.claimantUserId, {
       title: "Claim update",
       message: `A claim for "${item.title}" was closed because another claim was approved.`,
       notificationType: "lost_found_decision",
@@ -856,7 +887,7 @@ export const decideClaim = async ({
     });
   }
 
-  await notifyUser(claim.claimantUserId, {
+  await safeNotify(claim.claimantUserId, {
     title: decision === "approved" ? "Claim approved" : "Claim rejected",
     message: `Your claim for "${item.title}" was ${decision}.`,
     notificationType: "lost_found_decision",
@@ -906,7 +937,7 @@ export const markReturned = async (
     details: { previousStatus: item.status },
   });
 
-  await notifyUser(approved.claimantUserId, {
+  await safeNotify(approved.claimantUserId, {
     title: "Item marked as returned",
     message: `The finder marked "${item.title}" as returned.`,
     notificationType: "lost_found_returned",
@@ -966,7 +997,7 @@ export const confirmReceipt = async (
     details: {},
   });
 
-  await notifyUser(item.finderUserId, {
+  await safeNotify(item.finderUserId, {
     title: "Receipt confirmed",
     message: `The claimant confirmed receipt of "${item.title}".`,
     notificationType: "lost_found_returned",

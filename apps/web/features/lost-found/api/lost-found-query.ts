@@ -99,13 +99,14 @@ export const lostFoundApi = {
     return response.data.data;
   },
 
-  submitClaim: async (
-    id: number,
-    input: SubmitClaimInput,
-  ): Promise<ClaimView> => {
+  submitClaim: async (id: number, input: SubmitClaimInput): Promise<ClaimView> => {
+    const body = new FormData();
+    body.append("answers", JSON.stringify(input.answers));
+    for (const photo of input.photos) body.append("photos", photo);
     const response = await api.post<ApiResponse<ClaimView>>(
       `/lost-found/${id}/claims`,
-      input,
+      body,
+      { headers: { "Content-Type": "multipart/form-data" } },
     );
     return response.data.data;
   },
@@ -268,7 +269,6 @@ export function useDecideClaimMutation() {
     mutationFn: ({
       id,
       input,
-      itemId,
     }: {
       id: number;
       input: ClaimDecisionInput;
@@ -282,7 +282,7 @@ export function useWithdrawClaimMutation() {
   const invalidate = useInvalidateItem();
 
   return useMutation({
-    mutationFn: ({ id, itemId }: { id: number; itemId: number }) =>
+    mutationFn: ({ id }: { id: number; itemId: number }) =>
       lostFoundApi.withdrawClaim(id),
     onSuccess: (_claim, variables) => invalidate(variables.itemId),
   });

@@ -101,7 +101,7 @@ export default function ItemDetail({ itemId, studentStyle = false }: { itemId: n
     <div className="space-y-6">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.7fr)]">
         <div className="space-y-4">
-          {item.photos.length > 0 && (
+          {item.photos.length > 0 ? (
             <div className="grid gap-3 sm:grid-cols-2">
               {item.photos.map((photo) => (
                 <Image
@@ -111,9 +111,13 @@ export default function ItemDetail({ itemId, studentStyle = false }: { itemId: n
                   width={800}
                   height={600}
                   unoptimized
-                    className={`${studentStyle ? "h-72 sm:h-80" : "h-64"} w-full rounded-3xl border border-border object-cover`}
+                  className={`${studentStyle ? "h-72 sm:h-80" : "h-64"} w-full rounded-3xl border border-border object-cover`}
                 />
               ))}
+            </div>
+          ) : (
+            <div className={`flex ${studentStyle ? "h-72 sm:h-80" : "h-64"} items-center justify-center rounded-3xl border border-border bg-secondary text-5xl`} aria-hidden="true">
+              {LOST_FOUND_CATEGORY_LABELS[item.category].slice(0, 1)}
             </div>
           )}
 
@@ -162,27 +166,21 @@ export default function ItemDetail({ itemId, studentStyle = false }: { itemId: n
 
             {item.canReview && (
               <div className="mt-5 flex flex-wrap gap-2 border-t border-border pt-4">
-                {item.status !== "returned" && item.status !== "closed" && (
+                {item.hasApprovedClaim && item.status !== "returned" && item.status !== "closed" && (
                   <button
                     type="button"
                     disabled={markReturned.isPending}
-                    onClick={() =>
-                      runAction(() => markReturned.mutateAsync(item.id))
-                    }
+                    onClick={() => runAction(() => markReturned.mutateAsync(item.id))}
                     className="rounded-lg bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground disabled:opacity-60"
                   >
                     Mark returned
                   </button>
                 )}
-                {item.isFinder && item.status === "active" && (
+                {((item.isFinder && !item.hasApprovedClaim) || !item.isFinder) && (item.status === "active" || item.status === "claimed") && (
                   <button
                     type="button"
                     disabled={updateItem.isPending}
-                    onClick={() =>
-                      runAction(() =>
-                        updateItem.mutateAsync({ id: item.id, input: { close: true } }),
-                      )
-                    }
+                    onClick={() => runAction(() => updateItem.mutateAsync({ id: item.id, input: { close: true } }))}
                     className="rounded-lg border border-border px-4 py-2 text-sm font-medium text-text disabled:opacity-60"
                   >
                     Close item
@@ -277,12 +275,15 @@ export default function ItemDetail({ itemId, studentStyle = false }: { itemId: n
             </section>
           )}
 
-          {canClaim &&
-            !item.isFinder &&
-            item.status === "active" &&
-            !item.myClaim && (
-              <ClaimForm itemId={item.id} questions={item.verificationQuestions} studentStyle={studentStyle} />
+          {canClaim && !item.isFinder && item.status === "active" && !item.hasPendingClaim && item.claimAttemptsLeft > 0 && (
+              <div className="space-y-2">
+                <p className="text-xs text-text-muted">{item.claimAttemptsLeft} attempt{item.claimAttemptsLeft === 1 ? "" : "s"} left</p>
+                <ClaimForm itemId={item.id} questions={item.verificationQuestions} studentStyle={studentStyle} />
+              </div>
             )}
+          {canClaim && !item.isFinder && item.status === "active" && !item.hasPendingClaim && item.claimAttemptsLeft <= 0 && (
+            <p className="text-sm text-text-muted rounded-xl border border-border bg-surface p-4">You have used all 3 claim attempts for this item.</p>
+          )}
 
           {error && <p className="text-sm text-red-600">{error}</p>}
         </div>

@@ -33,7 +33,7 @@ const PAGE_META: Record<View, { title: string; subtitle: string }> = {
   },
   new: {
     title: "Report a found item",
-    subtitle: "Add photos and private verification questions.",
+    subtitle: "Add verification questions; photos are optional.",
   },
   detail: {
     title: "Item details",

@@ -84,6 +84,7 @@ export interface ClaimView {
   itemId: number;
   status: LostFoundClaimStatus;
   answers: ClaimAnswer[];
+  photos: LostFoundPhoto[];
   decisionNote: string | null;
   decidedAt: string | null;
   createdAt: string;
@@ -120,6 +121,9 @@ export interface ItemDetail extends ItemListItem {
   myClaim: ClaimView | null;
   claims: ClaimReview[] | null;
   audit: AuditEventItem[] | null;
+  claimAttemptsLeft: number;
+  hasPendingClaim: boolean;
+  hasApprovedClaim: boolean;
 }
 
 export interface Pagination {
@@ -170,6 +174,7 @@ export interface SubmitClaimParams {
   itemId: number;
   viewerId: string;
   answers: ClaimAnswer[];
+  photos: LostFoundPhoto[];
 }
 
 export interface DecideClaimParams {

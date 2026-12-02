@@ -78,11 +78,6 @@ export default function ItemForm({ portal, studentStyle = false }: { portal: Los
     event.preventDefault();
     setError(null);
 
-    if (photos.length === 0) {
-      setError("Please attach at least one photo.");
-      return;
-    }
-
     try {
       const item = await createItem.mutateAsync({
         title,
@@ -247,10 +242,9 @@ export default function ItemForm({ portal, studentStyle = false }: { portal: Los
 
       <label className="block space-y-2">
         <span className="text-sm font-medium text-text">
-          Photos (JPG, PNG or WEBP, up to 3)
+          Photos (optional, JPG, PNG or WEBP, up to 3)
         </span>
         <input
-          required
           type="file"
           accept="image/jpeg,image/png,image/webp"
           multiple

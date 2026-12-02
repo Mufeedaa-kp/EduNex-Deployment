@@ -381,7 +381,7 @@ export const getPrincipalDashboardOverview = async (userId: string) => {
     .leftJoin(user, eq(staff.userId, user.id));
 
   const hodMap = new Map<number, string>();
-  for (const row of hodByDept) {
+                            for (const row of hodByDept) {
     if (row.hodName && !hodMap.has(row.departmentId)) {
       hodMap.set(row.departmentId, row.hodName);
     }

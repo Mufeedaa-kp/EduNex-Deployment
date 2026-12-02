@@ -167,7 +167,7 @@ export default function ItemList({
                   density === "list" ? "flex gap-4" : "space-y-3"
                 }`}
               >
-                {item.photos[0] && (
+                {item.photos[0] ? (
                   <Image
                     src={item.photos[0].url}
                     alt={item.title}
@@ -180,6 +180,17 @@ export default function ItemList({
                         : "h-28 w-32 shrink-0 rounded-2xl object-cover"
                     }
                   />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className={
+                      density === "grid"
+                        ? `${studentStyle ? "h-52 sm:h-56" : "h-40"} flex w-full items-center justify-center rounded-2xl border border-border bg-secondary text-3xl`
+                        : "flex h-28 w-32 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary text-2xl"
+                    }
+                  >
+                    {LOST_FOUND_CATEGORY_LABELS[item.category].slice(0, 1)}
+                  </div>
                 )}
 
               <div className="min-w-0 flex-1 space-y-2">

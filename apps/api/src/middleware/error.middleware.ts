@@ -324,6 +324,10 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
     status: 400,
     message: "Please answer every verification question.",
   },
+  CLAIM_PHOTO_REQUIRED: {
+    status: 400,
+    message: "Please attach at least one photo as proof.",
+  },
   INVALID_PHOTO: {
     status: 400,
     message: "Photos must be JPG, PNG or WEBP images.",
@@ -331,10 +335,6 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
   PHOTO_TOO_LARGE: {
     status: 400,
     message: "Each photo must be 5 MB or smaller.",
-  },
-  PHOTO_REQUIRED: {
-    status: 400,
-    message: "Please attach at least one photo.",
   },
   TOO_MANY_PHOTOS: {
     status: 400,

@@ -21,6 +21,7 @@ import { useHodAttendanceEvents } from "@/features/attendence/api/attendance-que
 import Card from "@/components/ui/card";
 import PageHeader from "@/components/ui/page-header";
 import Button from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type Filter = "all" | "upcoming" | "past";
 
@@ -95,15 +96,17 @@ export default function PrincipalAttendancePage() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-secondary-hover" />
-        <div className="h-24 animate-pulse rounded-2xl bg-secondary-hover" />
+      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8" aria-busy="true" role="status" aria-label="Loading attendance reports">
+        <div className="space-y-2"><Skeleton className="h-9 w-56" /><Skeleton className="h-4 w-72 max-w-full" /></div>
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => <div key={i} className="rounded-2xl border border-border bg-surface p-5 space-y-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-8 w-12" /></div>)}
+        </div>
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {Array.from({ length: 6 }).map((_, i) => (
-            <div
-              key={i}
-              className="h-80 animate-pulse rounded-2xl bg-secondary-hover"
-            />
+            <div key={i} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+              <div className="flex justify-between"><Skeleton className="h-14 w-14 rounded-xl" /><Skeleton shape="badge" /></div>
+              <Skeleton className="h-5 w-3/4" /><Skeleton className="h-4 w-1/2" /><Skeleton className="h-4 w-full" /><Skeleton className="h-4 w-2/3" /><Skeleton className="h-10 w-full rounded-lg" />
+            </div>
           ))}
         </div>
       </div>

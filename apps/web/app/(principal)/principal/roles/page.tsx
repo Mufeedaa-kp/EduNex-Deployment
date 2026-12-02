@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   createRole,
   getPermissionCatalog,
@@ -97,7 +98,19 @@ export default function RolesPage() {
       </header>
 
       {isPending ? (
-        <p className="text-text-muted">Loading roles...</p>
+        <section className="overflow-x-auto rounded-xl border border-border bg-surface" aria-busy="true" role="status" aria-label="Loading roles">
+          <div className="space-y-3 p-4">
+            {Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} className="grid grid-cols-5 gap-4">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-16" />
+                <Skeleton className="h-6 w-20 rounded-full" />
+              </div>
+            ))}
+          </div>
+        </section>
       ) : isError ? (
         <section className="rounded-xl border border-border bg-surface p-6">
           <p className="text-sm text-red-600">
@@ -220,7 +233,16 @@ export default function RolesPage() {
                     <span className="text-xs text-text-muted">{permissionIds.length} selected</span>
                   </div>
                   {permissionsLoading ? (
-                    <p className="text-sm text-text-muted">Loading permissions...</p>
+                    <div className="space-y-4" aria-busy="true" role="status" aria-label="Loading permissions">
+                      {Array.from({ length: 3 }).map((_, i) => (
+                        <div key={i} className="rounded-xl border border-border p-4 space-y-3">
+                          <Skeleton className="h-4 w-24" />
+                          <div className="grid gap-3 sm:grid-cols-2">
+                            {Array.from({ length: 4 }).map((__, j) => <Skeleton key={j} className="h-5 w-full" />)}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   ) : permissionsError ? (
                     <p className="text-sm text-red-600">Unable to load permissions.</p>
                   ) : (

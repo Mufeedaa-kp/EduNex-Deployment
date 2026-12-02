@@ -61,7 +61,7 @@ const permissionCatalog: Record<string, string[]> = {
   subject: ["view", "create", "update", "delete", "assign"],
   class_attendance: ["view", "mark", "view_own", "report"],
   resource: ["view", "create", "update", "delete"],
-  issue: ["view", "create", "respond", "resolve"],
+  issue: ["view", "create", "respond", "resolve", "view_department", "view_all"],
   lost_found: ["view", "create", "claim", "moderate"],
 };
 
@@ -100,6 +100,7 @@ const rolePermissionMap: Record<string, string[]> = {
     "issue:create",
     "issue:respond",
     "issue:resolve",
+    "issue:view_department",
     "lost_found:view",
     "lost_found:create",
     "lost_found:claim",

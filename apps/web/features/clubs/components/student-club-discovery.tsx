@@ -111,7 +111,7 @@ function StatePanel({
 
 function StudentClubDiscoverySkeleton() {
   return (
-    <PageContainer className="space-y-8 py-6 sm:py-8">
+    <PageContainer className="space-y-8 py-6 sm:py-8" aria-busy="true" role="status" aria-label="Loading clubs">
       <PageHeader eyebrow="Student life" title="Explore Clubs" description="Find a community that fits your interests." />
       <div className="rounded-3xl bg-surface p-8 sm:p-10" aria-hidden="true">
         <Skeleton className="h-7 w-48 rounded-full" />
@@ -195,7 +195,7 @@ export default function StudentClubDiscovery() {
       <PageHeader
         eyebrow="Student life"
         title="Explore Clubs"
-        description="Find a community that fits your interests, meet new people and make the most of your campus journey."
+        
         action={
           showResults ? (
             <p className="text-label text-text-muted" aria-live="polite">

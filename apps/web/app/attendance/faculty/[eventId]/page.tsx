@@ -10,11 +10,11 @@ import {
   CheckCircle2,
   XCircle,
   Clock,
-  Loader2,
   ChevronLeft,
   ChevronRight,
 } from "lucide-react";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import { useEventAttendance } from "@/features/attendence/api/attendance-query";
 
 export default function FacultyEventAttendancePage() {
@@ -40,8 +40,25 @@ export default function FacultyEventAttendancePage() {
 
   if (isLoading) {
     return (
-      <div className="flex min-h-[300px] items-center justify-center">
-        <Loader2 className="h-7 w-7 animate-spin text-blue-600" />
+      <div className="space-y-6" aria-busy="true" role="status" aria-label="Loading attendance">
+        <Skeleton className="h-5 w-52" />
+        <div className="rounded-xl border border-border bg-surface p-6 space-y-3">
+          <Skeleton className="h-8 w-64" /><Skeleton className="h-4 w-32" /><Skeleton className="h-4 w-48" />
+        </div>
+        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {Array.from({ length: 4 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border bg-surface p-5 space-y-3">
+              <Skeleton className="h-4 w-24" /><Skeleton className="h-9 w-16" />
+            </div>
+          ))}
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-6 space-y-3">
+          <Skeleton className="h-6 w-48" /><Skeleton className="h-3 w-full rounded-full" />
+        </div>
+        <div className="rounded-xl border border-border bg-surface p-5 space-y-3">
+          <Skeleton className="h-6 w-40" />
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-12 w-full" />)}
+        </div>
       </div>
     );
   }

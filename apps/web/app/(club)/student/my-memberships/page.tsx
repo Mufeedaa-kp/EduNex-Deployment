@@ -297,7 +297,7 @@ export default function MyMembershipsPage() {
       <PageHeader
         eyebrow="Campus life"
         title="My Memberships"
-        description="Track your club applications, manage your membership requests and see where each application stands."
+        
         primaryAction={
           <Link
             href="/student"
@@ -334,7 +334,7 @@ export default function MyMembershipsPage() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h2 id="membership-list-heading" className="text-heading-lg font-extrabold tracking-tight text-text">Your club applications</h2>
-            <p className="mt-1.5 text-label text-text-muted">Check the latest status of your membership requests.</p>
+            
           </div>
           {hasMemberships && (
             <p className="text-label text-text-muted"><span className="font-semibold text-text">{visibleMemberships.length}</span> shown</p>

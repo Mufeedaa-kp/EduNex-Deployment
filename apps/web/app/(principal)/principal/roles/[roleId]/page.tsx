@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
+import { Skeleton } from "@/components/ui/skeleton";
 import {
   getPermissionCatalog,
   getRole,
@@ -19,9 +20,7 @@ export default function RoleDetailsPage() {
   const parsedId = Number(params.roleId);
   const roleId = Number.isInteger(parsedId) && parsedId > 0 ? parsedId : null;
   const queryClient = useQueryClient();
-  const [name, setName] = useState("");
-  const [description, setDescription] = useState("");
-  const [permissionIds, setPermissionIds] = useState<number[]>([]);
+  const [draft, setDraft] = useState<{ roleId: number; name: string; description: string; permissionIds: number[] } | null>(null);
   const [successMessage, setSuccessMessage] = useState("");
 
   const {
@@ -52,14 +51,16 @@ export default function RoleDetailsPage() {
   const permissionGroups = permissionResponse?.data ?? [];
   const isSuperAdmin = role?.slug === "super-admin";
   const nameIsLocked = role?.isSystem ?? false;
-
-  useEffect(() => {
-    if (role) {
-      setName(role.name);
-      setDescription(role.description ?? "");
-      setPermissionIds(role.permissionIds);
-    }
-  }, [role]);
+  const activeDraft = draft?.roleId === role?.id ? draft : null;
+  const name = activeDraft?.name ?? role?.name ?? "";
+  const description = activeDraft?.description ?? role?.description ?? "";
+  const permissionIds = activeDraft?.permissionIds ?? role?.permissionIds ?? [];
+  const setName = (value: string) => setDraft({ roleId: role!.id, name: value, description, permissionIds });
+  const setDescription = (value: string) => setDraft({ roleId: role!.id, name, description: value, permissionIds });
+  const setPermissionIds = (updater: number[] | ((current: number[]) => number[])) => {
+    const next = typeof updater === "function" ? updater(permissionIds) : updater;
+    setDraft({ roleId: role!.id, name, description, permissionIds: next });
+  };
 
   const updateMutation = useMutation({
     mutationFn: () =>
@@ -110,7 +111,29 @@ export default function RoleDetailsPage() {
       </Link>
 
       {roleLoading ? (
-        <p className="text-text-muted">Loading role details...</p>
+        <div className="space-y-6" aria-busy="true" role="status" aria-label="Loading role details">
+          <div className="space-y-2">
+            <Skeleton className="h-9 w-56" />
+            <Skeleton className="h-4 w-64" />
+          </div>
+          <section className="grid gap-4 rounded-xl border border-border bg-surface p-5 sm:grid-cols-2">
+            <div className="space-y-2"><Skeleton className="h-3 w-16" /><Skeleton className="h-5 w-24" /></div>
+            <div className="space-y-2"><Skeleton className="h-3 w-24" /><Skeleton className="h-5 w-12" /></div>
+          </section>
+          <section className="space-y-5 rounded-xl border border-border bg-surface p-5">
+            <Skeleton className="h-4 w-24" /><Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-4 w-24" /><Skeleton className="h-24 w-full rounded-lg" />
+          </section>
+          <section className="space-y-4 rounded-xl border border-border bg-surface p-5">
+            <Skeleton className="h-6 w-32" />
+            {Array.from({ length: 3 }).map((_, i) => (
+              <div key={i} className="rounded-xl border border-border p-4 space-y-3">
+                <Skeleton className="h-4 w-24" />
+                <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 4 }).map((__, j) => <Skeleton key={j} className="h-5 w-full" />)}</div>
+              </div>
+            ))}
+          </section>
+        </div>
       ) : roleError || !role ? (
         <section className="rounded-xl border border-border bg-surface p-6">
           <p className="text-sm text-red-600">
@@ -274,7 +297,14 @@ function PermissionsList({
         <span className="text-xs text-text-muted">{selectedIds.length} selected</span>
       </div>
       {loading ? (
-        <p className="text-sm text-text-muted">Loading permissions...</p>
+        <div className="space-y-4" aria-busy="true" role="status" aria-label="Loading permissions">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="rounded-xl border border-border p-4 space-y-3">
+              <Skeleton className="h-4 w-24" />
+              <div className="grid gap-3 sm:grid-cols-2">{Array.from({ length: 4 }).map((__, j) => <Skeleton key={j} className="h-5 w-full" />)}</div>
+            </div>
+          ))}
+        </div>
       ) : error ? (
         <div>
           <p className="text-sm text-red-600">Unable to load permissions.</p>

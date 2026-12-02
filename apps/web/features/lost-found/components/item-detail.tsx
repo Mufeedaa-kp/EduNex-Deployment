@@ -3,6 +3,8 @@
 import { useState } from "react";
 import Image from "next/image";
 
+import { Skeleton } from "@/components/ui/skeleton";
+
 import {
   getLostFoundErrorMessage,
   useConfirmReceiptMutation,
@@ -46,7 +48,47 @@ export default function ItemDetail({ itemId, studentStyle = false }: { itemId: n
     }
   };
 
-  if (isLoading) return <p className="text-sm text-text-muted">Loading item...</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-6" aria-busy="true" role="status" aria-label="Loading item">
+        <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(320px,0.7fr)]">
+          <div className="space-y-4">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <Skeleton className={`${studentStyle ? "h-72 sm:h-80" : "h-64"} w-full rounded-3xl`} />
+              <Skeleton className={`${studentStyle ? "h-72 sm:h-80" : "h-64"} hidden w-full rounded-3xl sm:block`} />
+            </div>
+            <div className={`border border-border bg-surface p-6 ${studentStyle ? "rounded-3xl" : "rounded-2xl"}`}>
+              <div className="flex items-start justify-between gap-3">
+                <div className="space-y-2">
+                  <Skeleton className="h-7 w-56" />
+                  <Skeleton className="h-4 w-40" />
+                </div>
+                <Skeleton shape="badge" className="h-7 w-20" />
+              </div>
+              <div className="mt-4 space-y-2">
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-3/4" />
+              </div>
+              <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                {Array.from({ length: 4 }).map((_, i) => (
+                  <div key={i} className="space-y-2"><Skeleton className="h-3 w-16" /><Skeleton className="h-4 w-28" /></div>
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="space-y-4">
+            <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-full" />
+              <Skeleton className="h-4 w-2/3" />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
   if (isError || !item) {
     return (
       <p className="text-sm text-red-600" role="alert">

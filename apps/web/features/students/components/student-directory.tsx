@@ -9,6 +9,7 @@ import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import { ResponsiveDataTable, type DataTableColumn } from "@/components/ui/data-table";
 import Select from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useDepartment } from "@/features/departments/api/department-query";
 import CreateStudentModal from "@/features/students/components/create-student-modal";
 import DeleteStudentDialog from "@/features/students/components/delete-student-dialog";
@@ -194,7 +195,12 @@ export default function StudentDirectory({
                   </option>
                 ))}
               </Select>
-              {departmentQuery.isPending && <p className="mt-2 text-sm text-text-muted">Loading departments...</p>}
+              {departmentQuery.isPending && (
+                <div className="mt-2 space-y-2" aria-busy="true" role="status" aria-label="Loading departments">
+                  <Skeleton className="h-4 w-24" />
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                </div>
+              )}
               {departmentQuery.isError && (
                 <p className="mt-2 text-sm text-red-600">
                   Unable to load departments. {departmentQuery.error instanceof Error ? departmentQuery.error.message : ""}{" "}

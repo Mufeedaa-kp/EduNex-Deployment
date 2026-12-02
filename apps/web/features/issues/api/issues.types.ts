@@ -4,9 +4,14 @@ export type IssueStatus =
   | "open"
   | "in_progress"
   | "resolved"
-  | "rejected";
+  | "rejected"
+  | "withdrawn";
 
-export type IssueBox = "sent" | "received";
+export type IssuePriority = "low" | "normal" | "high";
+
+export type IssueResponseKind = "message" | "system";
+
+export type IssueBox = "sent" | "received" | "department" | "all";
 
 export type IssueRecipientGroup = "hod" | "faculty" | "principal";
 
@@ -27,21 +32,30 @@ export interface IssueListItem {
   title: string;
   description: string;
   category: string | null;
+  priority: IssuePriority;
   status: IssueStatus;
+  reportedBy: string;
+  assignedTo: string | null;
   departmentId: number | null;
   counterpartyName: string | null;
   senderName: string | null;
   recipientName: string | null;
   isSender: boolean;
   isRecipient: boolean;
+  isParticipant: boolean;
+  hasUnread: boolean;
+  unassigned: boolean;
   createdAt: string;
   updatedAt: string;
   resolvedAt: string | null;
 }
 
 export interface IssueDetail extends IssueListItem {
-  response: string | null;
   resolvedBy: string | null;
+  canWithdraw: boolean;
+  canReopen: boolean;
+  canTransfer: boolean;
+  canEscalate: boolean;
 }
 
 export interface IssueResponseItem {
@@ -50,6 +64,7 @@ export interface IssueResponseItem {
   authorId: string;
   authorName: string | null;
   body: string;
+  kind: IssueResponseKind;
   createdAt: string;
   isMine: boolean;
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { Club } from "@/features/clubs/api/clubs";
-import Card from "@/components/ui/card";
+import Card from "@/components/ui/card"
 
 interface ClubCardProps {
   club: Club;
@@ -44,6 +44,7 @@ export default function ClubCard({ club }: ClubCardProps) {
 
       {/* Footer action. The link covers the whole card (after:absolute) so the
           entire card is clickable, with a single focusable element. */}
+
       <div className="border-t border-border-subtle pt-4">
         <Link
           href={`/student/${club.id}`}
@@ -57,5 +58,5 @@ export default function ClubCard({ club }: ClubCardProps) {
         </Link>
       </div>
     </Card>
-  );
+  )
 }

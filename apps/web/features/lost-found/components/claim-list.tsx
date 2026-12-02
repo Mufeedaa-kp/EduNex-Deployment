@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+import { Skeleton } from "@/components/ui/skeleton";
+
 import {
   getLostFoundErrorMessage,
   useMyClaimsQuery,
@@ -18,7 +20,27 @@ export default function ClaimList({ portal, studentStyle = false }: { portal: Lo
   const { data, isLoading, isError } = useMyClaimsQuery();
   const withdraw = useWithdrawClaimMutation();
 
-  if (isLoading) return <p className="text-sm text-text-muted" role="status">Loading claims...</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-3" aria-busy="true" role="status" aria-label="Loading claims">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className={`border border-border bg-surface p-4 ${studentStyle ? "rounded-3xl" : "rounded-2xl"}`}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-2">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <Skeleton shape="badge" className="h-6 w-20" />
+            </div>
+            <Skeleton className="mt-3 h-4 w-3/4" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (isError) {
     return (
       <p className="text-sm text-red-600" role="alert">

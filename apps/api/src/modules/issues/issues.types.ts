@@ -10,11 +10,17 @@ export const ISSUE_STATUSES = [
   "in_progress",
   "resolved",
   "rejected",
+  "withdrawn",
 ] as const;
+
+export const ISSUE_PRIORITIES = ["low", "normal", "high"] as const;
+export const ISSUE_RESPONSE_KINDS = ["message", "system"] as const;
 
 export type IssueCategory = (typeof ISSUE_CATEGORIES)[number];
 export type IssueStatus = (typeof ISSUE_STATUSES)[number];
-export type IssueBox = "sent" | "received";
+export type IssuePriority = (typeof ISSUE_PRIORITIES)[number];
+export type IssueResponseKind = (typeof ISSUE_RESPONSE_KINDS)[number];
+export type IssueBox = "sent" | "received" | "department" | "all";
 export type IssueRecipientGroup = "hod" | "faculty" | "principal";
 
 export interface IssueRecipient {
@@ -34,21 +40,30 @@ export interface IssueListItem {
   title: string;
   description: string;
   category: string | null;
+  priority: IssuePriority;
   status: IssueStatus;
+  reportedBy: string;
+  assignedTo: string | null;
   departmentId: number | null;
   counterpartyName: string | null;
   senderName: string | null;
   recipientName: string | null;
   isSender: boolean;
   isRecipient: boolean;
+  isParticipant: boolean;
+  hasUnread: boolean;
+  unassigned: boolean;
   createdAt: string;
   updatedAt: string;
   resolvedAt: string | null;
 }
 
 export interface IssueDetail extends IssueListItem {
-  response: string | null;
   resolvedBy: string | null;
+  canWithdraw: boolean;
+  canReopen: boolean;
+  canTransfer: boolean;
+  canEscalate: boolean;
 }
 
 export interface IssueResponseItem {
@@ -57,6 +72,7 @@ export interface IssueResponseItem {
   authorId: string;
   authorName: string | null;
   body: string;
+  kind: IssueResponseKind;
   createdAt: string;
   isMine: boolean;
 }
@@ -87,6 +103,7 @@ export interface CreateIssueParams {
   title: string;
   description: string;
   category: IssueCategory;
+  priority: IssuePriority;
   recipientId: string;
 }
 
@@ -94,7 +111,6 @@ export interface AddIssueResponseParams {
   issueId: number;
   viewerId: string;
   body: string;
-  close?: boolean;
 }
 
 export interface ResolveIssueParams {
@@ -102,4 +118,29 @@ export interface ResolveIssueParams {
   viewerId: string;
   status: "resolved" | "rejected";
   note?: string;
+}
+
+export interface WithdrawIssueParams {
+  issueId: number;
+  viewerId: string;
+}
+
+export interface ReopenIssueParams {
+  issueId: number;
+  viewerId: string;
+  reason: string;
+}
+
+export interface TransferIssueParams {
+  issueId: number;
+  viewerId: string;
+  recipientId: string;
+  note?: string;
+}
+
+export interface EscalateIssueParams {
+  issueId: number;
+  viewerId: string;
+  recipientId: string;
+  reason: string;
 }

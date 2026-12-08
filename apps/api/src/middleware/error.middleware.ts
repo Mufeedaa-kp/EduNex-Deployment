@@ -62,6 +62,14 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
     status: 400,
     message: "One or more students do not belong to this class.",
   },
+  DUPLICATE_STUDENT_RECORD: {
+    status: 400,
+    message: "Duplicate student records are not allowed.",
+  },
+  ATTENDANCE_INCOMPLETE: {
+    status: 400,
+    message: "Attendance must include every student in the class exactly once.",
+  },
   STUDENT_NOT_FOUND: { status: 404, message: "Student profile not found." },
   REPORT_DEPARTMENT_FORBIDDEN: {
     status: 403,
@@ -225,10 +233,6 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
 
   // Issues
   ISSUE_NOT_FOUND: { status: 404, message: "Issue not found." },
-  ISSUE_FORBIDDEN: {
-    status: 403,
-    message: "You do not have access to this issue action.",
-  },
   ISSUE_RECIPIENT_INVALID: {
     status: 400,
     message: "Please choose a valid recipient from your department or a principal.",
@@ -237,21 +241,45 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
     status: 403,
     message: "You are not allowed to send issues.",
   },
-  ISSUE_SENDER_DEPARTMENT_MISSING: {
-    status: 403,
-    message: "Your account has no department assigned.",
-  },
   ISSUE_CLOSED: {
     status: 409,
     message: "This issue is closed and can no longer be changed.",
   },
-  ISSUE_RESPONSE_EMPTY: {
-    status: 400,
-    message: "Please enter a reply before sending it.",
-  },
   ISSUE_RESOLUTION_FORBIDDEN: {
     status: 403,
     message: "Only the recipient can resolve or reject this issue.",
+  },
+  ISSUE_WITHDRAW_FORBIDDEN: {
+    status: 403,
+    message: "Only the sender can withdraw this issue.",
+  },
+  ISSUE_REOPEN_FORBIDDEN: {
+    status: 403,
+    message: "Only the sender can reopen this issue.",
+  },
+  ISSUE_REOPEN_NOT_ALLOWED: {
+    status: 409,
+    message: "Withdrawn issues cannot be reopened.",
+  },
+  ISSUE_REOPEN_WINDOW_EXPIRED: {
+    status: 409,
+    message: "This issue can no longer be reopened after 7 days.",
+  },
+  ISSUE_TRANSFER_FORBIDDEN: {
+    status: 403,
+    message: "Only the recipient can transfer this issue.",
+  },
+  ISSUE_ESCALATE_FORBIDDEN: {
+    status: 403,
+    message: "Only the sender can escalate this issue.",
+  },
+  ISSUE_ESCALATE_NOT_ELIGIBLE: {
+    status: 409,
+    message: "Issues can be escalated only after 3 days without a recipient reply.",
+  },
+  ISSUE_INVALID_STATE: {
+    status: 409,
+    message: "This issue cannot be changed in its current state.",
   },
 
   LOST_FOUND_NOT_FOUND: { status: 404, message: "Item not found." },
@@ -284,9 +312,21 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
     status: 409,
     message: "This claim is no longer pending.",
   },
+  CLAIM_NOT_APPROVED: {
+    status: 409,
+    message: "An approved claim is required before this item can be marked returned.",
+  },
+  ITEM_NOT_RETURNED: {
+    status: 409,
+    message: "This item has not been marked as returned yet.",
+  },
   CLAIM_ANSWERS_INVALID: {
     status: 400,
     message: "Please answer every verification question.",
+  },
+  CLAIM_PHOTO_REQUIRED: {
+    status: 400,
+    message: "Please attach at least one photo as proof.",
   },
   INVALID_PHOTO: {
     status: 400,
@@ -295,10 +335,6 @@ const KNOWN_ERRORS: Record<string, { status: number; message: string }> = {
   PHOTO_TOO_LARGE: {
     status: 400,
     message: "Each photo must be 5 MB or smaller.",
-  },
-  PHOTO_REQUIRED: {
-    status: 400,
-    message: "Please attach at least one photo.",
   },
   TOO_MANY_PHOTOS: {
     status: 400,

@@ -110,6 +110,13 @@ export const NAV: NavItem[] = [
     permission: ["attendance", "view"],
   },
   {
+  label: "Class Attendance Reports",
+  href: "/principal/class-attendance-reports",
+  icon: "▤",
+  roles: ADMIN,
+  permission: ["class_attendance", "report"],
+},
+  {
     label: "Roles & Permissions",
     href: "/principal/roles",
     icon: "⚙",
@@ -130,8 +137,7 @@ export const NAV: NavItem[] = [
     roles: ADMIN,
     permission: ["lost_found", "view"],
   },
-
-  // Head of Department
+// Head of Department
   {
     label: "Department Overview",
     href: "/hod/dashboard",
@@ -348,7 +354,7 @@ export const NAV: NavItem[] = [
     href: "/attendance/student",
     icon: "✓",
     roles: ["student"],
-    permission: ["class_attendance", "view_own"],
+    permission: ["attendance", "view"],
     mode: "student",
   },
   {

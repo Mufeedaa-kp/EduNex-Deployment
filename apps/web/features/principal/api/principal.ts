@@ -1,9 +1,57 @@
 
+import { z } from "zod";
 import { api } from "../../../lib/axios";
 
-export const getPrincipalDashboard = async () => {
+const dashboardSchema = z.object({
+  success: z.boolean(),
+  message: z.string(),
+  data: z.object({
+    staffId: z.string().nullable(),
+    employeeId: z.string().nullable(),
+    role: z.string(),
+    designation: z.string().nullable(),
+    stats: z.object({
+      totalStudents: z.number(),
+      totalFaculty: z.number(),
+      totalDepartments: z.number(),
+      pendingApprovals: z.number(),
+    }),
+    studentsPerDepartment: z.array(z.object({ name: z.string(), students: z.number() })),
+    facultyByDepartment: z.array(z.object({ name: z.string(), value: z.number() })),
+    departmentSummaries: z.array(
+      z.object({
+        departmentId: z.number(),
+        departmentName: z.string(),
+        hodName: z.string().nullable(),
+        facultyCount: z.number(),
+        studentCount: z.number(),
+      }),
+    ),
+    needsAttention: z.object({
+      pendingEventApprovals: z.array(
+        z.object({ id: z.number(), title: z.string(), createdAt: z.string() }),
+      ),
+      openIssues: z.array(
+        z.object({ id: z.number(), title: z.string(), createdAt: z.string() }),
+      ),
+    }),
+    facultyOverview: z.array(
+      z.object({
+        id: z.string(),
+        name: z.string(),
+        departmentName: z.string().nullable(),
+        designation: z.string().nullable(),
+        role: z.string(),
+      }),
+    ),
+  }),
+});
+
+export type PrincipalDashboardResponse = z.infer<typeof dashboardSchema>;
+
+export const getPrincipalDashboard = async (): Promise<PrincipalDashboardResponse> => {
   const response = await api.get("/principal/dashboard");
-  return response.data;
+  return dashboardSchema.parse(response.data);
 };
 
 export const getPrincipalDepartments = async () => {

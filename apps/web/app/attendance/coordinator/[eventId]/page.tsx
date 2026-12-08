@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   useEventAttendance,
@@ -10,6 +10,7 @@ import { AttendanceStatus } from "@/features/attendence/api/attendance";
 import Card from "@/components/ui/card";
 import Button from "@/components/ui/button";
 import PageHeader from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 // Adjust these paths to wherever your shared components live.
 
 
@@ -30,33 +31,21 @@ export default function AttendancePage() {
 
   const saveMutation = useSaveEventAttendance(eventId);
 
-  const [attendance, setAttendance] = useState<Record<number, AttendanceStatus>>(
-    {},
-  );
+  const [local, setLocal] = useState<Record<number, AttendanceStatus>>({});
 
-  useEffect(() => {
-    if (!data) return;
-
-    setAttendance((previous) => {
-      const updated = { ...previous };
-      data.members.forEach((member) => {
-        if (member.status) {
-          updated[member.studentId] = member.status;
-        } else {
-          delete updated[member.studentId];
-        }
-      });
-      return updated;
-    });
-  }, [data]);
+  const attendance: Record<number, AttendanceStatus> = {};
+  data?.members.forEach((member) => {
+    const status = local[member.studentId] ?? member.status;
+    if (status) attendance[member.studentId] = status;
+  });
 
   const handleStatusChange = (studentId: number, status: AttendanceStatus) => {
-    setAttendance((previous) => ({ ...previous, [studentId]: status }));
+    setLocal((previous) => ({ ...previous, [studentId]: status }));
   };
 
   const handleMarkAllPresent = () => {
     if (!data) return;
-    setAttendance((previous) => {
+    setLocal((previous) => {
       const updated = { ...previous };
       data.members.forEach((m) => {
         updated[m.studentId] = "present";
@@ -81,10 +70,17 @@ export default function AttendancePage() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-secondary-hover" />
-        <div className="h-28 animate-pulse rounded-2xl bg-secondary-hover" />
-        <div className="h-96 animate-pulse rounded-2xl bg-secondary-hover" />
+      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8" aria-busy="true" role="status" aria-label="Loading attendance">
+        <Skeleton className="h-5 w-40" />
+        <div className="space-y-2"><Skeleton className="h-9 w-56" /><Skeleton className="h-4 w-80 max-w-full" /></div>
+        <div className="rounded-2xl border border-border bg-surface p-6 space-y-4">
+          <div className="flex justify-between"><div className="space-y-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-7 w-48" /></div><Skeleton className="h-10 w-16" /></div>
+          <Skeleton className="h-3 w-full rounded-full" />
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">{Array.from({ length: 4 }).map((_, i) => <div key={i} className="space-y-2"><Skeleton className="h-3 w-20" /><Skeleton className="h-6 w-10" /></div>)}</div>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+          <Skeleton className="h-6 w-28" />{Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
+        </div>
       </div>
     );
   }

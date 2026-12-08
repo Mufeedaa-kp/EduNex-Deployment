@@ -7,6 +7,7 @@ import { RouteGuard } from "@/features/auth/components/route-guard";
 import LogoutButton from "@/features/auth/components/logout-button";
 import { useAccess } from "@/lib/navigation/access";
 import { NotificationBell } from "@/features/notifications/api/components/notification-bell";
+import { HeaderSearchSlot, useHeaderSearchContext } from "@/components/layout/header-search";
 
 function TeacherLayoutContent({
   children,
@@ -15,6 +16,7 @@ function TeacherLayoutContent({
 }) {
   const pathname = usePathname();
   const { navItems, isPending, unauthorized } = useAccess();
+  const { config } = useHeaderSearchContext();
 
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -191,31 +193,38 @@ function TeacherLayoutContent({
       <div className="min-w-0 flex-1">
 
         {/* Header */}
-        <header className="sticky top-0 z-30 flex items-center gap-4 border-b border-border bg-surface/95 px-4 py-4 backdrop-blur-md sm:px-6">
+        <header className="sticky top-0 z-30 border-b border-border bg-surface/95 px-4 py-4 backdrop-blur-md sm:px-6">
+          <div className="flex items-center gap-4">
+            {/* Mobile menu button */}
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen(true)}
+              aria-label="Open navigation menu"
+              className="rounded-lg border border-border px-3 py-2 text-lg transition hover:bg-background md:hidden"
+            >
+              ☰
+            </button>
 
-          {/* Mobile menu button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen(true)}
-            aria-label="Open navigation menu"
-            className="rounded-lg border border-border px-3 py-2 text-lg transition hover:bg-background md:hidden"
-          >
-            ☰
-          </button>
+            {/* Page information */}
+            <div className="min-w-0 flex-1">
+              <h2 className="truncate font-semibold text-text">
+                {headerTitle}
+              </h2>
 
-          {/* Page information */}
-          <div className="min-w-0 flex-1">
-            <h2 className="truncate font-semibold text-text">
-              {headerTitle}
-            </h2>
+              <p className="truncate text-xs text-text-muted">
+                {pageDescription}
+              </p>
+            </div>
 
-            <p className="truncate text-xs text-text-muted">
-              {pageDescription}
-            </p>
+            <HeaderSearchSlot className="hidden w-56 md:block" />
+            {/* Notifications */}
+            <NotificationBell role="faculty" />
           </div>
-
-          {/* Notifications */}
-          <NotificationBell role="faculty" />
+          {config ? (
+            <div className="mt-3 md:hidden">
+              <HeaderSearchSlot className="w-full" />
+            </div>
+          ) : null}
         </header>
 
         {/* Page content */}

@@ -84,6 +84,7 @@ lostFoundRouter.post(
   "/:id/claims",
   requireAuth,
   rbac("lost_found", "claim"),
+  uploadLostFoundPhotos,
   validate(itemParamsSchema, "params"),
   validate(submitClaimSchema, "body"),
   submitClaimController,

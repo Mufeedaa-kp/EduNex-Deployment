@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { authClient } from "@/lib/auth-client";
 import PageHeader from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 import EventApprovalCard from "@/features/hod/components/event-approval-card";
 import type { PendingEvent } from "@/features/hod/api/hod-event-approvals";
 import { useHodPendingEvents } from "@/features/hod/api/hod-event-approvals-query";
@@ -97,27 +98,35 @@ export default function EventApprovalsPage() {
         )}
 
         <section>
-          <div className="mb-5 flex items-center gap-3 rounded-2xl border border-border bg-surface p-5">
+                    <div className="mb-5 flex items-center gap-3 rounded-2xl border border-border bg-surface p-5" aria-busy={isLoading}>
             <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-primary-subtle text-2xl">
               📋
             </div>
-
-            <div>
-              <p className="text-sm text-text-muted">
-                Department event requests
-              </p>
-
-              <p className="mt-1 text-2xl font-bold">
-                {isLoading ? "—" : events.length}
-              </p>
+            <div className="space-y-2">
+              <p className="text-sm text-text-muted">Department event requests</p>
+              {isLoading ? <Skeleton className="h-8 w-12" /> : <p className="text-2xl font-bold">{events.length}</p>}
             </div>
           </div>
 
           {isLoading ? (
-            <div className="rounded-2xl border border-border bg-surface p-10 text-center">
-              <p className="text-text-muted">
-                Loading department events...
-              </p>
+            <div className="space-y-5" aria-busy="true" role="status" aria-label="Loading department events">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="space-y-2">
+                      <Skeleton className="h-6 w-56" />
+                      <Skeleton className="h-4 w-32" />
+                    </div>
+                    <Skeleton shape="badge" className="h-6 w-20" />
+                  </div>
+                  <Skeleton className="h-4 w-full" />
+                  <Skeleton className="h-4 w-2/3" />
+                  <div className="flex gap-2 pt-2">
+                    <Skeleton className="h-10 w-28 rounded-lg" />
+                    <Skeleton className="h-10 w-28 rounded-lg" />
+                  </div>
+                </div>
+              ))}
             </div>
           ) : events.length === 0 ? (
             <div className="rounded-2xl border border-border bg-surface px-6 py-12 text-center">

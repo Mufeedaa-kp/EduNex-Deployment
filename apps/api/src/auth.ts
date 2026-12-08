@@ -21,6 +21,10 @@ if (!process.env.BETTER_AUTH_SECRET) {
   throw new Error("BETTER_AUTH_SECRET is missing");
 }
 
+const webOrigins = (process.env.WEB_URL || "http://localhost:3000")
+.split(",")
+.map((origin) => origin.trim())
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
@@ -31,7 +35,15 @@ export const auth = betterAuth({
 
   secret: process.env.BETTER_AUTH_SECRET,
 
-  trustedOrigins: ["http://localhost:3000"],
+  trustedOrigins: webOrigins,
+  advanced: process.env.COOKIE_DOMAIN
+  ? {
+    crossSubDomainCookies: {
+      enabled: true,
+      domain: process.env.COOKIE_DOMAIN,
+    },
+  }
+  : undefined ,
 
   emailAndPassword: {
     enabled: true,

@@ -1,4 +1,4 @@
-import { eq, and, count, ilike, or, inArray } from "drizzle-orm";
+import { eq, and, count, countDistinct, desc, ilike, or, inArray, sql } from "drizzle-orm";
 import type { SQL } from "drizzle-orm";
 
 import { db } from "../../config/database.js";
@@ -9,9 +9,11 @@ import {
   clubs,
   events,
   eventApprovals,
+  issues,
 } from "../../db/schema/others-schema.js";
 import { user } from "../../db/schema/auth-schema.js";
 import { coordinatorAssignments } from "../../db/schema/coordinator-schema.js";
+import { classAttendance, classSessions, subjects } from "../../db/schema/attendance-schema.js";
 import { notifyUser } from "../../lib/notify.js";
 
 // departmentId is optional everywhere below:
@@ -133,12 +135,86 @@ export const getHodDashboardStats = async (
           .limit(1)
       : [];
 
+  const attendanceConditions: SQL[] = [];
+  if (departmentId !== undefined) {
+    attendanceConditions.push(eq(subjects.departmentId, departmentId));
+  }
+  const attendanceWhere = attendanceConditions.length ? and(...attendanceConditions) : undefined;
+
+  const attendanceRows = await db
+    .select({
+      subjectId: subjects.id,
+      subjectName: subjects.name,
+      semester: subjects.semester,
+      attended: sql<number>`count(*) filter (where ${classAttendance.status} in ('present','late'))`.mapWith(Number),
+      total: count().mapWith(Number),
+    })
+    .from(classAttendance)
+    .innerJoin(classSessions, eq(classAttendance.sessionId, classSessions.id))
+    .innerJoin(subjects, eq(classSessions.subjectId, subjects.id))
+    .where(attendanceWhere)
+    .groupBy(subjects.id, subjects.name, subjects.semester)
+    .orderBy(subjects.semester, subjects.name);
+
+  const attendanceBySubject = attendanceRows.map((r) => {
+    const percentage = r.total > 0 ? Math.round((r.attended * 1000) / r.total) / 10 : 0;
+    return {
+      subjectId: r.subjectId,
+      subjectName: r.subjectName,
+      semester: r.semester,
+      percentage,
+      attended: r.attended,
+      total: r.total,
+    };
+  });
+
+  const lowAttendance = attendanceBySubject.filter((r) => r.total > 0 && r.percentage < 75);
+
+  const pendingEvents = await db
+    .select({
+      id: events.id,
+      title: events.title,
+      clubName: clubs.name,
+      startTime: events.startTime,
+    })
+    .from(events)
+    .innerJoin(clubs, eq(events.clubId, clubs.id))
+    .where(
+      and(
+        eq(events.status, "pending"),
+        departmentId !== undefined ? eq(clubs.departmentId, departmentId) : undefined,
+      ),
+    )
+    .orderBy(desc(events.createdAt))
+    .limit(5);
+
+  const latestIssues = await db
+    .select({
+      id: issues.id,
+      title: issues.title,
+      status: issues.status,
+      createdAt: issues.createdAt,
+    })
+    .from(issues)
+    .where(
+      and(
+        inArray(issues.status, ["open", "in_progress"]),
+        departmentId !== undefined ? eq(issues.departmentId, departmentId) : undefined,
+      ),
+    )
+    .orderBy(desc(issues.createdAt))
+    .limit(5);
+
   return {
     department: departmentResult[0] ?? null,
     totalStudents: studentResult[0].total,
     totalStaff: staffResult[0].total,
     totalCoordinators: coordinatorResult[0].total,
     pendingApprovals: approvalResult[0].total,
+    attendanceBySubject,
+    lowAttendance,
+    pendingEvents,
+    latestIssues,
   };
 };
 

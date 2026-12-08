@@ -273,15 +273,17 @@ export const issues = pgTable("issues", {
     title: varchar({ length: 200 }).notNull(),
     description: text().notNull(),
     category: varchar({ length: 100 }),
+    priority: varchar({ length: 20 }).default('normal').notNull(),
     status: varchar({ length: 20 }).default('open').notNull(),
     reportedBy: text("reported_by").notNull(),
     assignedTo: text("assigned_to"),
     departmentId: bigint("department_id", { mode: "number" }),
-    response: text(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true, mode: 'string' }).defaultNow().$onUpdate(() => new Date().toISOString()).notNull(),
     resolvedAt: timestamp("resolved_at", { withTimezone: true, mode: 'string' }),
     resolvedBy: text("resolved_by"),
+    senderLastReadAt: timestamp("sender_last_read_at", { withTimezone: true, mode: 'string' }),
+    recipientLastReadAt: timestamp("recipient_last_read_at", { withTimezone: true, mode: 'string' }),
 }, (table) => [
     foreignKey({
         columns: [table.reportedBy],
@@ -306,7 +308,8 @@ export const issues = pgTable("issues", {
     index("issues_recipient_status_idx").on(table.assignedTo, table.status),
     index("issues_reporter_idx").on(table.reportedBy),
     index("issues_department_status_idx").on(table.departmentId, table.status),
-    check("issues_status_check", sql`(status)::text = ANY ((ARRAY['open'::character varying, 'in_progress'::character varying, 'resolved'::character varying, 'rejected'::character varying])::text[])`),
+    check("issues_status_check", sql`(status)::text = ANY ((ARRAY['open'::character varying, 'in_progress'::character varying, 'resolved'::character varying, 'rejected'::character varying, 'withdrawn'::character varying])::text[])`),
+    check("issues_priority_check", sql`(priority)::text = ANY ((ARRAY['low'::character varying, 'normal'::character varying, 'high'::character varying])::text[])`),
 ]);
 
 export const issueResponses = pgTable("issue_responses", {
@@ -314,6 +317,7 @@ export const issueResponses = pgTable("issue_responses", {
     issueId: bigint("issue_id", { mode: "number" }).notNull(),
     authorId: text("author_id").notNull(),
     body: text().notNull(),
+    kind: varchar({ length: 20 }).default('message').notNull(),
     createdAt: timestamp("created_at", { withTimezone: true, mode: 'string' }).defaultNow().notNull(),
 }, (table) => [
     foreignKey({
@@ -327,6 +331,7 @@ export const issueResponses = pgTable("issue_responses", {
         name: "issue_responses_author_id_fkey",
     }).onDelete("cascade"),
     index("issue_responses_issue_id_idx").on(table.issueId),
+    check("issue_responses_kind_check", sql`(kind)::text = ANY ((ARRAY['message'::character varying, 'system'::character varying])::text[])`),
 ]);
 
 export const studyGroups = pgTable("study_groups", {

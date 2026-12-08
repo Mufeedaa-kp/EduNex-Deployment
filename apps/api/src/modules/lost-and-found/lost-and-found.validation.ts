@@ -24,9 +24,17 @@ const jsonArray = <T extends z.ZodTypeAny>(
 const dateFoundSchema = z
   .string()
   .regex(/^\d{4}-\d{2}-\d{2}$/, "Use the date format YYYY-MM-DD.")
-  .refine((value) => value <= new Date().toISOString().slice(0, 10), {
-    message: "The date cannot be in the future.",
-  });
+  .refine(
+    (value) => {
+      const maxDate = new Date(Date.now() + 14 * 60 * 60 * 1000)
+        .toISOString()
+        .slice(0, 10);
+      return value <= maxDate;
+    },
+    {
+      message: "The date cannot be in the future.",
+    },
+  );
 
 const questionInputSchema = z.object({
   prompt: z.string().trim().min(3).max(300),

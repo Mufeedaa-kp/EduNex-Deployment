@@ -7,6 +7,7 @@ import Badge from "@/components/ui/badge";
 import Button from "@/components/ui/button";
 import { ResponsiveDataTable, type DataTableColumn } from "@/components/ui/data-table";
 import Select from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import DeactivateStaffDialog from "@/features/staff/components/deactivate-staff-dialog";
 import EditStaffModal from "@/features/staff/components/edit-staff-modal";
 import { useStaff } from "@/features/staff/api/staff-query";
@@ -199,7 +200,10 @@ export default function StaffDirectory({
                   ))}
                 </Select>
                 {isLoadingDepartments && (
-                  <p className="mt-2 text-sm text-text-muted">Loading departments...</p>
+                  <div className="mt-2 space-y-2" aria-busy="true" role="status" aria-label="Loading departments">
+                    <Skeleton className="h-4 w-24" />
+                    <Skeleton className="h-10 w-full rounded-lg" />
+                  </div>
                 )}
                 {departmentsError && (
                   <p className="mt-2 text-sm text-red-600">

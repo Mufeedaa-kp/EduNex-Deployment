@@ -13,7 +13,7 @@ export const classAttendanceKeys = {
   subjects: () => [...classAttendanceKeys.all, "subjects"] as const,
   roster: (subjectId: number, date: string, period: number) =>
     [...classAttendanceKeys.all, "roster", subjectId, date, period] as const,
-  mySummary: () => [...classAttendanceKeys.all, "my-summary"] as const,
+  mySummary: (semester?: number | "all") => [...classAttendanceKeys.all, "my-summary", semester ?? "default"] as const,
 };
 
 export const useMyTeachingSubjectsQuery = (enabled = true) =>
@@ -54,10 +54,10 @@ export const useSaveClassAttendanceMutation = () => {
   });
 };
 
-export const useMyClassAttendanceSummaryQuery = (enabled = true) =>
+export const useMyClassAttendanceSummaryQuery = (enabled = true, semester?: number | "all") =>
   useQuery({
-    queryKey: classAttendanceKeys.mySummary(),
-    queryFn: getMyClassAttendanceSummary,
+    queryKey: classAttendanceKeys.mySummary(semester),
+    queryFn: () => getMyClassAttendanceSummary(semester),
     enabled,
     retry: false,
   });

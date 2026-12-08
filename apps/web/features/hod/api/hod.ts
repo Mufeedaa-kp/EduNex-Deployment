@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { api } from "@/lib/axios";
 import type {
   Club,
@@ -8,17 +9,15 @@ import type { CreateHodClubInput } from "@/features/clubs/validation/club-schema
 
 export interface HodDashboard {
   departmentId: number;
-
-  department: {
-    id: number;
-    name: string;
-    code: string;
-  } | null;
-
+  department: { id: number; name: string; code: string } | null;
   totalStudents: number;
   totalStaff: number;
   totalCoordinators: number;
   pendingApprovals: number;
+  attendanceBySubject?: Array<{ subjectId: number; subjectName: string; semester: number; percentage: number; attended: number; total: number }>;
+  lowAttendance?: Array<{ subjectId: number; subjectName: string; semester: number; percentage: number; attended: number; total: number }>;
+  pendingEvents?: Array<{ id: number; title: string; clubName: string; startTime: string }>;
+  latestIssues?: Array<{ id: number; title: string; status: string; createdAt: string }>;
 }
 
 export interface HodDashboardResponse {
@@ -58,12 +57,22 @@ interface ClubListResponse {
   };
 }
 
-export const getHodDashboard = async (): Promise<HodDashboard> => {
-  const response = await api.get<HodDashboardResponse>(
-    "/hod/dashboard",
-  );
+const hodDashboardSchema = z.object({
+  departmentId: z.number().nullable().optional(),
+  department: z.object({ id: z.number(), name: z.string(), code: z.string() }).nullable(),
+  totalStudents: z.number(),
+  totalStaff: z.number(),
+  totalCoordinators: z.number(),
+  pendingApprovals: z.number(),
+  attendanceBySubject: z.array(z.object({ subjectId: z.number(), subjectName: z.string(), semester: z.number(), percentage: z.number(), attended: z.number(), total: z.number() })).optional(),
+  lowAttendance: z.array(z.object({ subjectId: z.number(), subjectName: z.string(), semester: z.number(), percentage: z.number(), attended: z.number(), total: z.number() })).optional(),
+  pendingEvents: z.array(z.object({ id: z.number(), title: z.string(), clubName: z.string(), startTime: z.string() })).optional(),
+  latestIssues: z.array(z.object({ id: z.number(), title: z.string(), status: z.string(), createdAt: z.string() })).optional(),
+});
 
-  return response.data.data;
+export const getHodDashboard = async (): Promise<HodDashboard> => {
+  const response = await api.get<HodDashboardResponse>("/hod/dashboard");
+  return hodDashboardSchema.parse(response.data.data) as HodDashboard;
 };
 
 export function getHodClubs(): Promise<Club[]>;

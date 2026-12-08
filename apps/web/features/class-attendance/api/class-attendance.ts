@@ -62,6 +62,7 @@ export interface StudentSubjectAttendance {
 
 export interface StudentAttendanceSummaryData {
   minimumPercentage: number;
+  selectedSemester?: number | "all";
   overall: {
     total: number;
     attended: number;
@@ -107,10 +108,12 @@ export const saveClassAttendance = async (
   return data.data;
 };
 
-export const getMyClassAttendanceSummary =
-  async (): Promise<StudentAttendanceSummaryData> => {
-    const { data } = await api.get<ApiSuccess<StudentAttendanceSummaryData>>(
-      `${BASE}/my-summary`,
-    );
-    return data.data;
-  };
+export const getMyClassAttendanceSummary = async (
+  semester?: number | "all",
+): Promise<StudentAttendanceSummaryData> => {
+  const { data } = await api.get<ApiSuccess<StudentAttendanceSummaryData>>(
+    `${BASE}/my-summary`,
+    { params: semester !== undefined ? { semester } : undefined },
+  );
+  return data.data;
+};

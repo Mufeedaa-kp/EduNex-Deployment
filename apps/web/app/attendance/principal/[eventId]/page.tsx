@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import {
   ArrowLeft,
@@ -23,6 +23,7 @@ import type { AttendanceStatus } from "@/features/attendence/api/attendance";
 import Card from "@/components/ui/card";
 import PageHeader from "@/components/ui/page-header";
 import Button from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 // Adjust these paths to wherever your shared components live.
 
 
@@ -38,11 +39,8 @@ export default function PrincipalEventAttendancePage() {
   const [page, setPage] = useState(1);
   const [search, setSearch] = useState("");
 
-  // `server` = what is saved, `local` = what is currently selected on screen.
-  const [{ local, server }, setMarks] = useState<{
-    local: StatusMap;
-    server: StatusMap;
-  }>({ local: {}, server: {} });
+  const [local, setLocal] = useState<StatusMap>({});
+  const [savedOverrides, setSavedOverrides] = useState<StatusMap>({});
 
   const { data, isLoading, isError, error, isFetching } = useEventAttendance(
     eventId,
@@ -51,69 +49,64 @@ export default function PrincipalEventAttendancePage() {
 
   const saveMutation = useSaveEventAttendance(eventId);
 
-  // Sync saved statuses from the API without overwriting unsaved edits.
-  useEffect(() => {
-    if (!data) return;
+  const server: StatusMap = {};
+  data?.members.forEach((member) => {
+    const override = savedOverrides[member.studentId];
+    if (override) server[member.studentId] = override;
+    else if (member.status) server[member.studentId] = member.status;
+  });
 
-    setMarks((prev) => {
-      const nextServer = { ...prev.server };
-      const nextLocal = { ...prev.local };
+  const getStatus = (studentId: number) => local[studentId] ?? server[studentId];
 
-      data.members.forEach((member) => {
-        const id = member.studentId;
-        const hasUnsavedEdit =
-          id in prev.local && prev.local[id] !== prev.server[id];
-
-        if (member.status) nextServer[id] = member.status;
-        else delete nextServer[id];
-
-        if (!hasUnsavedEdit) {
-          if (member.status) nextLocal[id] = member.status;
-          else delete nextLocal[id];
-        }
-      });
-
-      return { local: nextLocal, server: nextServer };
-    });
-  }, [data]);
-
-  const changes = Object.entries(local)
-    .filter(([id, status]) => server[Number(id)] !== status)
-    .map(([id, status]) => ({ studentId: Number(id), status }));
+  const changes = (data?.members ?? [])
+    .filter((member) => {
+      const status = getStatus(member.studentId);
+      return status && status !== server[member.studentId];
+    })
+    .map((member) => ({ studentId: member.studentId, status: getStatus(member.studentId)! }));
 
   const handleStatusChange = (studentId: number, status: AttendanceStatus) => {
-    setMarks((prev) => ({
-      ...prev,
-      local: { ...prev.local, [studentId]: status },
-    }));
+    setLocal((prev) => ({ ...prev, [studentId]: status }));
   };
 
   const handleMarkAllPresent = () => {
     if (!data) return;
-    setMarks((prev) => {
-      const nextLocal = { ...prev.local };
+    setLocal((prev) => {
+      const next = { ...prev };
       data.members.forEach((m) => {
-        nextLocal[m.studentId] = "present";
+        next[m.studentId] = "present";
       });
-      return { ...prev, local: nextLocal };
+      return next;
     });
   };
 
   const handleDiscard = () => {
-    setMarks((prev) => ({ ...prev, local: { ...prev.server } }));
+    setLocal((prev) => {
+      const next = { ...prev };
+      (data?.members ?? []).forEach((m) => {
+        delete next[m.studentId];
+      });
+      return next;
+    });
   };
 
   const handleSave = async () => {
     if (changes.length === 0) return;
-
     try {
       await saveMutation.mutateAsync({ attendance: changes });
-      setMarks((prev) => {
-        const nextServer = { ...prev.server };
+      setSavedOverrides((prev) => {
+        const next = { ...prev };
         changes.forEach((c) => {
-          nextServer[c.studentId] = c.status;
+          next[c.studentId] = c.status;
         });
-        return { ...prev, server: nextServer };
+        return next;
+      });
+      setLocal((prev) => {
+        const next = { ...prev };
+        changes.forEach((c) => {
+          delete next[c.studentId];
+        });
+        return next;
       });
     } catch {
       // Error is displayed below.
@@ -127,10 +120,29 @@ export default function PrincipalEventAttendancePage() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
-        <div className="h-10 w-64 animate-pulse rounded-lg bg-secondary-hover" />
-        <div className="h-60 animate-pulse rounded-3xl bg-secondary-hover" />
-        <div className="h-96 animate-pulse rounded-2xl bg-secondary-hover" />
+      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8" aria-busy="true" role="status" aria-label="Loading attendance">
+        <Skeleton className="h-5 w-52" />
+        <div className="space-y-2">
+          <Skeleton className="h-9 w-64" />
+          <Skeleton className="h-4 w-80 max-w-full" />
+        </div>
+        <div className="rounded-3xl border border-border bg-surface p-6 sm:p-8 space-y-5">
+          <div className="flex items-start justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <Skeleton className="h-16 w-16 rounded-2xl" />
+              <div className="space-y-2"><Skeleton className="h-4 w-24" /><Skeleton className="h-8 w-56" /><Skeleton className="h-4 w-48" /></div>
+            </div>
+            <Skeleton className="h-10 w-16" />
+          </div>
+          <Skeleton className="h-3 w-full rounded-full" />
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-2xl" />)}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+          <div className="flex justify-between gap-3"><Skeleton className="h-6 w-28" /><Skeleton className="h-9 w-72 max-w-full rounded-lg" /></div>
+          {Array.from({ length: 6 }).map((_, i) => <Skeleton key={i} className="h-14 w-full" />)}
+        </div>
       </div>
     );
   }

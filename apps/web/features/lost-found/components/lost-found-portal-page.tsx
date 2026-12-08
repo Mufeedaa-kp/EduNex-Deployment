@@ -5,9 +5,9 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 
 import { useRegisterHeaderSearch } from "@/components/layout/header-search";
-import Button from "@/components/ui/button";
 import PageContainer from "@/components/ui/page-container";
 import PageHeader from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 
 import {
   getLostFoundErrorMessage,
@@ -33,7 +33,7 @@ const PAGE_META: Record<View, { title: string; subtitle: string }> = {
   },
   new: {
     title: "Report a found item",
-    subtitle: "Add photos and private verification questions.",
+    subtitle: "Add verification questions; photos are optional.",
   },
   detail: {
     title: "Item details",
@@ -56,7 +56,21 @@ function AuditPage() {
     limit: 20,
   });
 
-  if (isLoading) return <p className="text-sm text-text-muted">Loading audit...</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-3" aria-busy="true" role="status" aria-label="Loading audit">
+        {Array.from({ length: 6 }).map((_, index) => (
+          <div key={index} className="rounded-xl border border-border bg-surface p-4 space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <Skeleton className="h-5 w-40" />
+              <Skeleton className="h-3 w-28" />
+            </div>
+            <Skeleton className="h-4 w-56" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (isError) {
     return (
       <p className="text-sm text-red-600">
@@ -130,7 +144,7 @@ export default function LostFoundPortalPage({
   const [search, setSearch] = useState("");
 
   useRegisterHeaderSearch(
-    portal === "student" && view === "list"
+    view === "list"
       ? { value: search, onChange: setSearch, placeholder: "Search items or places" }
       : null,
   );
@@ -150,7 +164,7 @@ export default function LostFoundPortalPage({
           portal={portal}
           search={search}
           onSearchChange={setSearch}
-          showSearchInput={portal !== "student"}
+          showSearchInput={false}
           studentStyle={portal === "student"}
         />
       )}

@@ -8,6 +8,7 @@ import Button from "@/components/ui/button";
 import { ResponsiveDataTable, type DataTableColumn } from "@/components/ui/data-table";
 import Input from "@/components/ui/input";
 import Select from "@/components/ui/select";
+import { Skeleton } from "@/components/ui/skeleton";
 import { useClubsQuery } from "@/features/clubs/api/club-query";
 import type { CoordinatorAssignment } from "@/features/coordinator/api/coordinators";
 import {
@@ -305,7 +306,11 @@ function AssignCoordinatorModal({ onClose, onAssigned }: { onClose: () => void; 
           placeholder="Name, admission number, or email"
         />
         {studentsQuery.isPending ? (
-          <p className="text-sm text-text-muted">Loading students...</p>
+          <div className="space-y-2" aria-busy="true" role="status" aria-label="Loading students">
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+          </div>
         ) : studentsQuery.isError ? (
           <p role="alert" className="text-sm text-red-600">{studentsQuery.error.message || "Unable to load students."}</p>
         ) : (
@@ -343,7 +348,10 @@ function AssignCoordinatorModal({ onClose, onAssigned }: { onClose: () => void; 
           <button type="button" onClick={() => setStudent(null)} className="ml-2 text-primary underline">Change</button>
         </p>
         {clubsQuery.isPending || existingAssignmentsQuery.isPending ? (
-          <p className="text-sm text-text-muted">Loading clubs...</p>
+          <div className="space-y-2" aria-busy="true" role="status" aria-label="Loading clubs">
+            <Skeleton className="h-4 w-20" />
+            <Skeleton className="h-10 w-full rounded-lg" />
+          </div>
         ) : clubsQuery.isError || existingAssignmentsQuery.isError ? (
           <p role="alert" className="text-sm text-red-600">
             Unable to load clubs or assignments.{" "}

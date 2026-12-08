@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { useStudentAttendance } from "@/features/attendence/api/attendance-query";
 import Card from "@/components/ui/card";
 import PageHeader from "@/components/ui/page-header";
+import { Skeleton } from "@/components/ui/skeleton";
 // Adjust these paths to wherever your shared components live.
 
 
@@ -14,11 +15,20 @@ export default function StudentAttendancePage() {
 
   if (isPending) {
     return (
-      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
-        <div className="h-10 w-56 animate-pulse rounded-lg bg-secondary-hover" />
-        <div className="grid gap-6 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr]">
-          <div className="h-96 animate-pulse rounded-3xl bg-secondary-hover" />
-          <div className="h-96 animate-pulse rounded-2xl bg-secondary-hover" />
+      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8" aria-busy="true" role="status" aria-label="Loading attendance">
+        <div className="flex items-start justify-between gap-4">
+          <div className="space-y-2"><Skeleton className="h-9 w-48" /><Skeleton className="h-4 w-56" /></div>
+          <Skeleton className="h-14 w-44 rounded-xl" />
+        </div>
+        <div className="grid items-start gap-6 lg:grid-cols-[380px_1fr] xl:grid-cols-[420px_1fr]">
+          <div className="rounded-3xl border border-border bg-surface p-8 space-y-6 flex flex-col items-center">
+            <Skeleton shape="circle" className="h-40 w-40 sm:h-44 sm:w-44" />
+            <Skeleton className="h-6 w-40" /><Skeleton className="h-4 w-56" />
+            <div className="grid w-full grid-cols-3 gap-3">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}</div>
+          </div>
+          <div className="rounded-2xl border border-border bg-surface p-5 space-y-3">
+            <Skeleton className="h-6 w-32" />{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20 w-full rounded-xl" />)}
+          </div>
         </div>
       </div>
     );

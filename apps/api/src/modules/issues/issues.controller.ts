@@ -3,10 +3,14 @@ import type { RequestHandler } from "express";
 import {
   addIssueResponse,
   createIssue,
+  escalateIssue,
   getIssueById,
   getIssueRecipients,
   listIssues,
+  reopenIssue,
   resolveIssue,
+  transferIssue,
+  withdrawIssue,
 } from "./issues.service.js";
 import { issueListQuerySchema } from "./issues.validation.js";
 
@@ -126,6 +130,42 @@ export const resolveIssueController: RequestHandler = async (
       ...req.body,
     });
 
+    res.status(200).json({ success: true, data: { issue } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const withdrawIssueController: RequestHandler = async (req, res, next) => {
+  try {
+    const issue = await withdrawIssue({ issueId: Number(req.params.id), viewerId: getUserId(res) });
+    res.status(200).json({ success: true, data: { issue } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const reopenIssueController: RequestHandler = async (req, res, next) => {
+  try {
+    const issue = await reopenIssue({ issueId: Number(req.params.id), viewerId: getUserId(res), ...req.body });
+    res.status(200).json({ success: true, data: { issue } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const transferIssueController: RequestHandler = async (req, res, next) => {
+  try {
+    const issue = await transferIssue({ issueId: Number(req.params.id), viewerId: getUserId(res), ...req.body });
+    res.status(200).json({ success: true, data: { issue } });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const escalateIssueController: RequestHandler = async (req, res, next) => {
+  try {
+    const issue = await escalateIssue({ issueId: Number(req.params.id), viewerId: getUserId(res), ...req.body });
     res.status(200).json({ success: true, data: { issue } });
   } catch (error) {
     next(error);

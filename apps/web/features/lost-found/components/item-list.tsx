@@ -4,6 +4,8 @@ import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 
+import { Skeleton } from "@/components/ui/skeleton";
+
 import {
   LOST_FOUND_CATEGORIES,
   LOST_FOUND_STATUSES,
@@ -25,8 +27,6 @@ type Density = "grid" | "list";
 export default function ItemList({
   portal,
   search: controlledSearch,
-  onSearchChange,
-  showSearchInput = true,
   studentStyle = false,
 }: {
   portal: LostFoundPortal;
@@ -35,9 +35,8 @@ export default function ItemList({
   showSearchInput?: boolean;
   studentStyle?: boolean;
 }) {
-  const [internalSearch, setInternalSearch] = useState("");
+  const [internalSearch] = useState("");
   const search = controlledSearch ?? internalSearch;
-  const setSearch = onSearchChange ?? setInternalSearch;
   const [category, setCategory] = useState<LostFoundCategory | "">("");
   const [status, setStatus] = useState<LostFoundStatus | "">("");
   const [mine, setMine] = useState(false);
@@ -62,15 +61,7 @@ export default function ItemList({
 
   return (
     <div className="space-y-6">
-      <div className={`grid gap-3 rounded-3xl border border-border bg-surface p-4 sm:grid-cols-2 ${showSearchInput ? "lg:grid-cols-5" : "lg:grid-cols-4"}`}>
-        {showSearchInput && (
-          <input
-            value={search}
-            onChange={(event) => changeFilter(setSearch, event.target.value)}
-            placeholder="Search items or places"
-            className="min-h-11 rounded-xl border border-border bg-background px-3 py-2 text-sm text-text lg:col-span-2"
-          />
-        )}
+      <div className="grid gap-3 rounded-3xl border border-border bg-surface p-4 sm:grid-cols-2 lg:grid-cols-4">
 
         <select
           value={category}
@@ -109,12 +100,53 @@ export default function ItemList({
         </div>
       </div>
 
-      {isLoading && <p className="text-sm text-text-muted">Loading items...</p>}
+      {isLoading && (
+        <div
+          aria-busy="true"
+          role="status"
+          aria-label="Loading items"
+          className={
+            density === "grid"
+              ? "grid gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              : "space-y-3"
+          }
+        >
+          {Array.from({ length: 6 }).map((_, index) => (
+            <div
+              key={index}
+              className={`rounded-3xl border border-border bg-surface p-4 ${
+                density === "list" ? "flex gap-4" : "space-y-3"
+              }`}
+            >
+              <Skeleton
+                className={
+                  density === "grid"
+                    ? `${studentStyle ? "h-52 sm:h-56" : "h-40"} w-full rounded-2xl`
+                    : "h-28 w-32 shrink-0 rounded-2xl"
+                }
+              />
+              <div className="min-w-0 flex-1 space-y-2">
+                <div className="flex items-start justify-between gap-2">
+                  <Skeleton className="h-5 w-2/3" />
+                  <Skeleton shape="badge" className="h-6 w-16" />
+                </div>
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-4/5" />
+                <div className="flex flex-wrap gap-2">
+                  <Skeleton className="h-3 w-20" />
+                  <Skeleton className="h-3 w-16" />
+                  <Skeleton className="h-3 w-24" />
+                </div>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
       {isError && (
-        <p className="text-sm text-red-600">Could not load lost &amp; found items.</p>
+        <p className="text-sm text-red-600" role="alert">Could not load lost &amp; found items.</p>
       )}
       {data?.items.length === 0 && (
-        <p className="text-sm text-text-muted">
+        <p className="text-sm text-text-muted" role="status">
           No items match these filters.
         </p>
       )}
@@ -135,7 +167,7 @@ export default function ItemList({
                   density === "list" ? "flex gap-4" : "space-y-3"
                 }`}
               >
-                {item.photos[0] && (
+                {item.photos[0] ? (
                   <Image
                     src={item.photos[0].url}
                     alt={item.title}
@@ -148,6 +180,17 @@ export default function ItemList({
                         : "h-28 w-32 shrink-0 rounded-2xl object-cover"
                     }
                   />
+                ) : (
+                  <div
+                    aria-hidden="true"
+                    className={
+                      density === "grid"
+                        ? `${studentStyle ? "h-52 sm:h-56" : "h-40"} flex w-full items-center justify-center rounded-2xl border border-border bg-secondary text-3xl`
+                        : "flex h-28 w-32 shrink-0 items-center justify-center rounded-2xl border border-border bg-secondary text-2xl"
+                    }
+                  >
+                    {LOST_FOUND_CATEGORY_LABELS[item.category].slice(0, 1)}
+                  </div>
                 )}
 
               <div className="min-w-0 flex-1 space-y-2">

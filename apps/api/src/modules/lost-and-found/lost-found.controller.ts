@@ -102,15 +102,18 @@ export const updateItemController: RequestHandler = async (req, res, next) => {
 };
 
 export const submitClaimController: RequestHandler = async (req, res, next) => {
+  let photos: Awaited<ReturnType<typeof lostFoundStorage.store>> = [];
   try {
+    photos = await lostFoundStorage.store(getUploadedFiles(req));
     const data = await submitClaim({
       itemId: Number(req.params.id),
       viewerId: getUserId(res),
       ...req.body,
+      photos,
     });
-
     res.status(201).json({ success: true, data });
   } catch (error) {
+    await lostFoundStorage.remove(photos);
     next(error);
   }
 };

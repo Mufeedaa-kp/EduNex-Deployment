@@ -19,6 +19,7 @@ import {
 } from "@/features/subjects/api/subjects-query";
 import type { Subject } from "@/features/subjects/api/subjects";
 import { useAccess } from "@/lib/navigation/access";
+import PageLoader from "@/components/ui/page-loader";
 
 function getErrorMessage(error: unknown): string {
   if (isAxiosError(error)) {
@@ -494,7 +495,7 @@ export default function PrincipalSubjectsPage() {
   const [facultySubject, setFacultySubject] = useState<Subject | null>(null);
 
   if (accessPending) {
-    return <p className="text-text-muted">Checking access...</p>;
+    return <PageLoader />;
   }
 
   if (!canView) {

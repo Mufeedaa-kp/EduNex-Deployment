@@ -1,6 +1,9 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
+
+import { Skeleton } from "@/components/ui/skeleton";
 
 import {
   getLostFoundErrorMessage,
@@ -18,10 +21,30 @@ export default function ClaimList({ portal, studentStyle = false }: { portal: Lo
   const { data, isLoading, isError } = useMyClaimsQuery();
   const withdraw = useWithdrawClaimMutation();
 
-  if (isLoading) return <p className="text-sm text-text-muted">Loading claims...</p>;
+  if (isLoading) {
+    return (
+      <div className="space-y-3" aria-busy="true" role="status" aria-label="Loading claims">
+        {Array.from({ length: 4 }).map((_, index) => (
+          <div
+            key={index}
+            className={`border border-border bg-surface p-4 ${studentStyle ? "rounded-3xl" : "rounded-2xl"}`}
+          >
+            <div className="flex flex-wrap items-start justify-between gap-3">
+              <div className="space-y-2">
+                <Skeleton className="h-5 w-48" />
+                <Skeleton className="h-3 w-32" />
+              </div>
+              <Skeleton shape="badge" className="h-6 w-20" />
+            </div>
+            <Skeleton className="mt-3 h-4 w-3/4" />
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (isError) {
     return (
-      <p className="text-sm text-red-600">
+      <p className="text-sm text-red-600" role="alert">
         {getLostFoundErrorMessage(isError)}
       </p>
     );
@@ -61,6 +84,14 @@ export default function ClaimList({ portal, studentStyle = false }: { portal: Lo
             <p className="mt-3 text-sm text-text-muted">
               {claim.decisionNote}
             </p>
+          )}
+
+          {claim.photos.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-2">
+              {claim.photos.map((photo, index) => (
+                <Image key={photo.publicId ?? `${claim.id}-${index}`} src={photo.url} alt={`Your proof ${index + 1}`} width={96} height={72} unoptimized className="h-16 w-20 rounded-lg border border-border object-cover" />
+              ))}
+            </div>
           )}
 
           {claim.status === "pending" && (

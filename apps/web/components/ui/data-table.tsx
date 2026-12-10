@@ -216,6 +216,12 @@ function mobileLabelOf<T>(column: DataTableColumn<T>, index: number) {
   return `Field ${index + 1}`;
 }
 
+function isStatusColumn<T>(column: DataTableColumn<T>, index: number) {
+  const label = mobileLabelOf(column, index);
+  const labelText = typeof label === "string" ? label : "";
+  return column.mobileIsStatus ?? /status|state|stage/i.test(labelText);
+}
+
 function renderMobileValue<T>(
   column: DataTableColumn<T>,
   row: T,
@@ -224,12 +230,8 @@ function renderMobileValue<T>(
   const value = column.mobileRenderer
     ? column.mobileRenderer(row, index)
     : column.cell(row, index);
-  const label = mobileLabelOf(column, index);
-  const labelText = typeof label === "string" ? label : "";
-  const isStatus =
-    column.mobileIsStatus ?? /status|state|stage/i.test(labelText);
 
-  if (!isStatus || value === null || value === undefined || isValidElement(value)) {
+  if (!isStatusColumn(column, index) || value === null || value === undefined || isValidElement(value)) {
     return value;
   }
 
@@ -246,8 +248,11 @@ export function ResponsiveDataTable<T>(props: DataTableProps<T>) {
   const primaryColumn =
     visibleColumns.find(({ column }) => column.mobilePriority === "primary") ??
     visibleColumns[0];
+  const statusColumn = visibleColumns.find(
+    (entry) => entry !== primaryColumn && isStatusColumn(entry.column, entry.index),
+  );
   const secondaryColumns = visibleColumns.filter(
-    (entry) => entry !== primaryColumn,
+    (entry) => entry !== primaryColumn && entry !== statusColumn,
   );
 
   const handleCardKeyDown = (
@@ -270,15 +275,27 @@ export function ResponsiveDataTable<T>(props: DataTableProps<T>) {
 
       <div className="space-y-3 md:hidden">
         {loading
-          ? Array.from({ length: 5 }).map((_, rowIndex) => (
+          ? Array.from({ length: 4 }).map((_, rowIndex) => (
               <div
                 key={`mobile-skeleton-${rowIndex}`}
-                className="space-y-3 rounded-xl border border-border bg-surface p-4 shadow-subtle"
+                className="rounded-2xl border border-border bg-surface p-4 shadow-sm"
               >
-                <Skeleton className="h-5 w-2/3" />
-                <Skeleton className="h-4 w-1/2" />
-                <Skeleton className="h-4 w-3/4" />
-                <Skeleton className="h-10 w-full rounded-lg" />
+                <div className="flex items-start justify-between gap-3">
+                  <div className="min-w-0 flex-1 space-y-2">
+                    <Skeleton className="h-5 w-3/4" />
+                    <Skeleton className="h-4 w-1/2" />
+                  </div>
+                  <Skeleton className="h-6 w-16 rounded-full" />
+                </div>
+                <div className="mt-4 grid grid-cols-2 gap-3">
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                  <Skeleton className="h-10 w-full" />
+                </div>
+                <div className="mt-4 border-t border-border pt-3">
+                  <Skeleton className="h-10 w-full rounded-lg" />
+                </div>
               </div>
             ))
           : rows.map((row, index) => {
@@ -295,29 +312,38 @@ export function ResponsiveDataTable<T>(props: DataTableProps<T>) {
                       ? (event) => handleCardKeyDown(event, row)
                       : undefined
                   }
-                  className={`space-y-3 rounded-xl border border-border bg-surface p-4 shadow-subtle ${
+                  className={`rounded-2xl border border-border bg-surface p-4 shadow-sm transition duration-150 ${
                     onRowClick
-                      ? "cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+                      ? "cursor-pointer hover:border-primary/30 hover:shadow-md active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
                       : ""
                   }`}
                 >
-                  {primaryColumn ? (
-                    <div className="min-w-0 break-anywhere text-label font-semibold text-text">
-                      {renderMobileValue(primaryColumn.column, row, index)}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      {primaryColumn ? (
+                        <div className="min-w-0 break-words text-base font-semibold leading-snug text-text">
+                          {renderMobileValue(primaryColumn.column, row, index)}
+                        </div>
+                      ) : null}
                     </div>
-                  ) : null}
+                    {statusColumn ? (
+                      <div className="shrink-0">
+                        {renderMobileValue(statusColumn.column, row, index)}
+                      </div>
+                    ) : null}
+                  </div>
 
                   {secondaryColumns.length > 0 ? (
-                    <dl className="grid gap-2">
+                    <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3">
                       {secondaryColumns.map(({ column, index: columnIndex }) => (
                         <div
                           key={`mobile-field-${columnIndex}`}
-                          className="flex min-w-0 flex-col gap-0.5"
+                          className="min-w-0"
                         >
-                          <dt className="text-caption font-medium text-text-muted">
+                          <dt className="text-[11px] font-semibold uppercase tracking-wide text-text-muted">
                             {mobileLabelOf(column, columnIndex)}
                           </dt>
-                          <dd className="min-w-0 break-anywhere text-label text-text">
+                          <dd className="mt-1 min-w-0 break-words text-sm text-text">
                             {renderMobileValue(column, row, index)}
                           </dd>
                         </div>
@@ -326,26 +352,28 @@ export function ResponsiveDataTable<T>(props: DataTableProps<T>) {
                   ) : null}
 
                   {actions.length > 0 ? (
-                    <div className="flex flex-wrap gap-2">
-                      {actions.map((action) => (
-                        <Button
-                          key={action.label}
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          aria-label={action.ariaLabel ?? action.label}
-                          disabled={action.disabled}
-                          onClick={(event) => {
-                            event.stopPropagation();
-                            action.onClick(row);
-                          }}
-                          className={`min-h-11 flex-1 ${action.className ?? ""}`}
-                          title={action.ariaLabel ?? action.label}
-                        >
-                          {action.icon}
-                          <span>{action.label}</span>
-                        </Button>
-                      ))}
+                    <div className="mt-4 border-t border-border pt-3">
+                      <div className="flex flex-wrap gap-2">
+                        {actions.map((action) => (
+                          <Button
+                            key={action.label}
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            aria-label={action.ariaLabel ?? action.label}
+                            disabled={action.disabled}
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              action.onClick(row);
+                            }}
+                            className={`min-h-10 flex-1 justify-center rounded-xl ${action.className ?? ""}`}
+                            title={action.ariaLabel ?? action.label}
+                          >
+                            {action.icon}
+                            <span>{action.label}</span>
+                          </Button>
+                        ))}
+                      </div>
                     </div>
                   ) : null}
                 </div>
@@ -353,7 +381,7 @@ export function ResponsiveDataTable<T>(props: DataTableProps<T>) {
             })}
 
         {!loading && rows.length === 0 ? (
-          <div className="rounded-xl border border-border bg-surface px-4 py-10 text-center text-label text-text-muted shadow-subtle">
+          <div className="rounded-2xl border border-dashed border-border bg-surface px-4 py-10 text-center text-label text-text-muted shadow-sm">
             {emptyState}
           </div>
         ) : null}

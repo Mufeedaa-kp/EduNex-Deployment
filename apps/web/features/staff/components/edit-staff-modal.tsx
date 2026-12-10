@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import Select from "@/components/ui/select";
 import { getStaffApiError } from "@/features/staff/api/staff-error";
 import { useUpdateStaff } from "@/features/staff/api/staff-query";
 import type { StaffListItem } from "@/features/staff/api/staff";

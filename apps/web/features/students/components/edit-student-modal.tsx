@@ -4,6 +4,7 @@ import { useState } from "react";
 
 import Button from "@/components/ui/button";
 import Input from "@/components/ui/input";
+import Select from "@/components/ui/select";
 import { useDepartment } from "@/features/departments/api/department-query";
 import type { Department } from "@/features/departments/api/department";
 import { retryUnlessAuthError, useCoordinatorAssignments, useCreateCoordinator, useDeactivateCoordinator, useUpdateCoordinator } from "@/features/coordinator/api/coordinator-query";
@@ -105,12 +106,11 @@ export default function EditStudentModal({
             </FormField>
             {canChangeDepartment && (
               <FormField label="Department" error={errors.departmentId}>
-                <select
+                <Select
                   value={departmentId}
                   onChange={(event) => { setDepartmentId(event.target.value); clearFieldError("departmentId"); }}
                   disabled={departmentQuery.isPending || departmentQuery.isError || updateMutation.isPending}
                   aria-invalid={!!errors.departmentId}
-                  className="w-full rounded-lg border border-border bg-background px-3 py-2 disabled:opacity-50"
                 >
                   {departments.map((department) => (
                     <option key={department.id} value={department.id}>{department.name} ({department.code})</option>
@@ -118,7 +118,7 @@ export default function EditStudentModal({
                   {(departmentQuery.data ?? []).filter((department) => !departments.some((current) => current.id === department.id)).map((department) => (
                     <option key={department.id} value={department.id}>{department.name} ({department.code})</option>
                   ))}
-                </select>
+                </Select>
                 {departmentQuery.isError && (
                   <span className="block text-xs font-normal text-red-600">
                     Unable to load departments. {departmentQuery.error instanceof Error ? departmentQuery.error.message : ""}{" "}
@@ -129,9 +129,9 @@ export default function EditStudentModal({
             )}
             <div className="grid gap-4 sm:grid-cols-2">
               <FormField label="Semester" error={errors.semester}>
-                <select value={semester} onChange={(event) => { setSemester(event.target.value); clearFieldError("semester"); }} disabled={updateMutation.isPending} aria-invalid={!!errors.semester} className="w-full rounded-lg border border-border bg-background px-3 py-2">
+                <Select value={semester} onChange={(event) => { setSemester(event.target.value); clearFieldError("semester"); }} disabled={updateMutation.isPending} aria-invalid={!!errors.semester}>
                   {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => <option key={item} value={item}>Semester {item}</option>)}
-                </select>
+                </Select>
               </FormField>
               <FormField label="Phone number (optional)" error={errors.phone}>
                 <Input type="tel" value={phone} onChange={(event) => { setPhone(event.target.value); clearFieldError("phone"); }} placeholder="Include country code" disabled={updateMutation.isPending} aria-invalid={!!errors.phone} />
@@ -225,17 +225,17 @@ function CoordinatorAssignmentPanel({
               {assignments.map((assignment) => (
                 <div key={assignment.id} className="flex flex-wrap items-center gap-2 rounded-lg border border-border p-3">
                   <span className="min-w-32 flex-1 text-sm">{assignment.clubName}</span>
-                  <select
+                  <Select
                     value={selectedClubs[assignment.id] ?? String(assignment.clubId)}
                     onChange={(event) => setSelectedClubs((current) => ({ ...current, [assignment.id]: event.target.value }))}
-                    className="min-w-40 flex-1 rounded-lg border border-border bg-background px-3 py-2 text-sm"
+                    className="min-w-40 flex-1"
                     disabled={updateMutation.isPending || deleteMutation.isPending}
                     aria-label={`Change ${student.name}'s club assignment`}
                   >
                     {clubsQuery.data?.filter((club) => club.departmentId === departmentId && (club.id === assignment.clubId || !assignedClubIds.has(club.id))).map((club) => (
                       <option key={club.id} value={club.id}>{club.name}</option>
                     ))}
-                  </select>
+                  </Select>
                   <Button
                     type="button"
                     variant="outline"
@@ -269,10 +269,10 @@ function CoordinatorAssignmentPanel({
               <div className="flex flex-wrap items-end gap-3">
               <label className="min-w-56 flex-1 space-y-1.5 text-sm font-medium">
                 <span>Club</span>
-                <select value={clubId} onChange={(event) => { setClubId(event.target.value); setSuccessMessage(""); createMutation.reset(); }} disabled={createMutation.isPending} className="w-full rounded-lg border border-border bg-background px-3 py-2">
+                <Select value={clubId} onChange={(event) => { setClubId(event.target.value); setSuccessMessage(""); createMutation.reset(); }} disabled={createMutation.isPending}>
                   <option value="">Select a club</option>
                   {availableClubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
-                </select>
+                </Select>
               </label>
               <Button
                 type="button"

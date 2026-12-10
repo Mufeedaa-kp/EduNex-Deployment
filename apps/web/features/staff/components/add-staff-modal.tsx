@@ -7,6 +7,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Button from "@/components/ui/button";
 import { getStaffApiError } from "@/features/staff/api/staff-error";
 import Input from "@/components/ui/input";
+import Select from "@/components/ui/select";
 import { useCreateStaff } from "@/features/staff/api/staff-query";
 import {
   addStaffSchema,

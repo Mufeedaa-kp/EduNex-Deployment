@@ -1,0 +1,62 @@
+name: Deploy API
+
+on:
+  push:
+    branches: [feature/deploy]
+    paths:
+      - "apps/api/**"
+      - "docker-compose.yml"
+      - "Caddyfile"
+      - ".github/workflows/deploy-api.yml"
+  workflow_dispatch:
+
+concurrency: deploy-api
+
+env:
+  AWS_DEFAULT_REGION: ap-south-1
+  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Get runner IP
+        id: ip
+        run: echo "ip=$(curl -s https://checkip.amazonaws.com)" >> "$GITHUB_OUTPUT"
+
+      - name: Open SSH for this runner
+        run: |
+          aws ec2 authorize-security-group-ingress \
+            --group-id "${{ secrets.SG_ID }}" --protocol tcp --port 22 \
+            --cidr "${{ steps.ip.outputs.ip }}/32"
+          sleep 5
+
+      - name: Deploy over SSH
+        env:
+          SSH_KEY: ${{ secrets.EC2_SSH_KEY }}
+          HOST: ${{ secrets.EC2_HOST }}
+        run: |
+          install -m 600 /dev/null key.pem
+          echo "$SSH_KEY" > key.pem
+          ssh -i key.pem -o IdentitiesOnly=yes -o StrictHostKeyChecking=accept-new ubuntu@"$HOST" bash -s <<'EOF'
+          set -e
+          cd ~/EduNex-Deployment
+          git pull --ff-only
+          sudo docker compose up -d --build
+          sudo docker image prune -f
+          for i in 1 2 3 4 5 6; do
+            curl -fsS http://localhost:5000/health && exit 0
+            sleep 5
+          done
+          echo "Health check failed"
+          sudo docker compose logs --tail 30 api
+          exit 1
+          EOF
+
+      - name: Close SSH
+        if: always()
+        run: |
+          aws ec2 revoke-security-group-ingress \
+            --group-id "${{ secrets.SG_ID }}" --protocol tcp --port 22 \
+            --cidr "${{ steps.ip.outputs.ip }}/32" || true

@@ -43,6 +43,7 @@ app.use(
 
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" })
+  res.json({version:"2"})
 })
 
 app.all("/api/auth/{*any}", toNodeHandler(auth));

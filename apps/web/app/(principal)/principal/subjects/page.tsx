@@ -6,6 +6,8 @@ import { isAxiosError } from "axios";
 import Button from "@/components/ui/button";
 import Card from "@/components/ui/card";
 import Input from "@/components/ui/input";
+import Select from "@/components/ui/select";
+import { ResponsiveDataTable } from "@/components/ui/data-table";
 import { useDepartment } from "@/features/departments/api/department-query";
 import {
   useAssignSubjectFacultyMutation,
@@ -162,22 +164,20 @@ function SubjectFormDialog({
               required
             />
           </label>
-          <label className="block text-sm">
-            <span className="mb-1 block font-medium">Department</span>
-            <select
-              value={departmentId}
-              onChange={(e) => setDepartmentId(e.target.value)}
-              className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
-              required
-            >
-              <option value="">Select department</option>
-              {departments.map((department) => (
-                <option key={department.id} value={department.id}>
-                  {department.name} ({department.code})
-                </option>
-              ))}
-            </select>
-          </label>
+          <Select
+            label="Department"
+            value={departmentId}
+            onChange={(e) => setDepartmentId(e.target.value)}
+            required
+            className="h-10"
+          >
+            <option value="">Select department</option>
+            {departments.map((department) => (
+              <option key={department.id} value={department.id}>
+                {department.name} ({department.code})
+              </option>
+            ))}
+          </Select>
 
           {errorMessage && <InlineBanner message={errorMessage} />}
 
@@ -551,38 +551,42 @@ export default function PrincipalSubjectsPage() {
           aria-label="Search subjects"
           className="sm:max-w-sm"
         />
-        <select
-          value={semester}
-          onChange={(e) => {
-            setSemester(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by semester"
-          className="h-10 rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-primary sm:w-44"
-        >
-          <option value="">All semesters</option>
-          {Array.from({ length: 12 }, (_, i) => i + 1).map((s) => (
-            <option key={s} value={s}>
-              Semester {s}
-            </option>
-          ))}
-        </select>
-        <select
-          value={departmentId}
-          onChange={(e) => {
-            setDepartmentId(e.target.value);
-            setPage(1);
-          }}
-          aria-label="Filter by department"
-          className="h-10 rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-primary sm:w-64"
-        >
-          <option value="">All departments</option>
-          {(departments ?? []).map((department) => (
-            <option key={department.id} value={department.id}>
-              {department.name}
-            </option>
-          ))}
-        </select>
+        <div className="sm:w-44">
+          <Select
+            value={semester}
+            onChange={(e) => {
+              setSemester(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by semester"
+            className="h-10"
+          >
+            <option value="">All semesters</option>
+            {Array.from({ length: 12 }, (_, i) => i + 1).map((sem) => (
+              <option key={sem} value={sem}>
+                Semester {sem}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <div className="sm:w-64">
+          <Select
+            value={departmentId}
+            onChange={(e) => {
+              setDepartmentId(e.target.value);
+              setPage(1);
+            }}
+            aria-label="Filter by department"
+            className="h-10"
+          >
+            <option value="">All departments</option>
+            {(departments ?? []).map((department) => (
+              <option key={department.id} value={department.id}>
+                {department.name}
+              </option>
+            ))}
+          </Select>
+        </div>
       </div>
 
       {isLoading ? (
@@ -612,82 +616,59 @@ export default function PrincipalSubjectsPage() {
         </Card>
       ) : (
         <>
-          <section className="overflow-x-auto rounded-xl border border-border bg-surface">
-            <table className="w-full min-w-[840px] text-left text-sm">
-              <thead className="border-b border-border bg-background text-xs uppercase text-text-muted">
-                <tr>
-                  <th className="p-4">Name</th>
-                  <th className="p-4">Code</th>
-                  <th className="p-4">Semester</th>
-                  <th className="p-4">Department</th>
-                  <th className="p-4">Faculty</th>
-                  <th className="p-4">Actions</th>
-                </tr>
-              </thead>
-              <tbody>
-                {subjects.map((subject) => (
-                  <tr key={subject.id} className="border-b border-border last:border-0">
-                    <td className="p-4 font-medium">{subject.name}</td>
-                    <td className="p-4 text-text-muted">{subject.code}</td>
-                    <td className="p-4">{subject.semester}</td>
-                    <td className="p-4">{subject.departmentName}</td>
-                    <td className="p-4">{subject.facultyCount}</td>
-                    <td className="p-4">
-                      <div className="flex flex-wrap gap-2">
-                        {canAssign && (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setFacultySubject(subject);
-                              setFacultyOpen(true);
-                            }}
-                          >
-                            Faculty
-                          </Button>
-                        )}
-                        {canUpdate && (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setFormMode("edit");
-                              setEditing(subject);
-                              setFormError(null);
-                              setFormOpen(true);
-                            }}
-                          >
-                            Edit
-                          </Button>
-                        )}
-                        {canDelete && (
-                          <Button
-                            type="button"
-                            variant="secondary"
-                            size="sm"
-                            onClick={() => {
-                              setDeletingSubject(subject);
-                              setDeleteError(null);
-                              setDeleteOpen(true);
-                            }}
-                          >
-                            Delete
-                          </Button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </section>
+          <ResponsiveDataTable
+            columns={[
+              { header: "Name", mobilePriority: "primary", cell: (subject) => <span className="font-medium text-text">{subject.name}</span> },
+              { header: "Code", mobilePriority: "secondary", cell: (subject) => <span className="text-text-muted">{subject.code}</span> },
+              { header: "Semester", mobilePriority: "secondary", cell: (subject) => subject.semester },
+              { header: "Department", mobilePriority: "secondary", cell: (subject) => subject.departmentName },
+              { header: "Faculty", mobilePriority: "secondary", cell: (subject) => subject.facultyCount },
+            ]}
+            rows={subjects}
+            getRowKey={(subject) => subject.id}
+            minWidthClassName="min-w-[840px]"
+            emptyState="No subjects found."
+            rowActions={(subject: Subject) => {
+              const actions = [];
+              if (canAssign) {
+                actions.push({
+                  label: "Faculty",
+                  onClick: (row: Subject) => {
+                    setFacultySubject(row);
+                    setFacultyOpen(true);
+                  },
+                });
+              }
+              if (canUpdate) {
+                actions.push({
+                  label: "Edit",
+                  onClick: (row: Subject) => {
+                    setFormMode("edit");
+                    setEditing(row);
+                    setFormError(null);
+                    setFormOpen(true);
+                  },
+                });
+              }
+              if (canDelete) {
+                actions.push({
+                  label: "Delete",
+                  onClick: (row: Subject) => {
+                    setDeletingSubject(row);
+                    setDeleteError(null);
+                    setDeleteOpen(true);
+                  },
+                  className: "border-red-200 text-red-700 hover:bg-red-50",
+                });
+              }
+              return actions;
+            }}
+          />
 
           {pagination && pagination.totalPages > 1 && (
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <p className="text-sm text-text-muted">
-                Page {pagination.page} of {pagination.totalPages} · {pagination.total} total
+                Page {pagination.page} of {pagination.totalPages} ? {pagination.total} total
               </p>
               <div className="flex gap-2">
                 <Button

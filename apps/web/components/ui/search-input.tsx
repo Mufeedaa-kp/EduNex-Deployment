@@ -17,6 +17,7 @@ type SearchInputProps = Omit<InputHTMLAttributes<HTMLInputElement>, "type"> & {
   clearLabel?: string;
   onClear?: () => void;
   containerClassName?: string;
+  icon?: ReactNode;
 };
 
 export default function SearchInput({
@@ -26,6 +27,7 @@ export default function SearchInput({
   clearLabel = "Clear search",
   onClear,
   containerClassName = "",
+  icon,
   className = "",
   value,
   defaultValue,
@@ -60,10 +62,9 @@ export default function SearchInput({
     >
       {(fieldProps) => (
         <div className="relative w-full min-w-0">
-          <Search
-            aria-hidden="true"
-            className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-text-subtle"
-          />
+          <span className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-text-subtle">
+            {icon ?? <Search aria-hidden="true" className="h-4 w-4" />}
+          </span>
           <input
             {...fieldProps}
             {...props}

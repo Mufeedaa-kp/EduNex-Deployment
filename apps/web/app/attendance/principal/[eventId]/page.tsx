@@ -24,6 +24,7 @@ import Card from "@/components/ui/card";
 import PageHeader from "@/components/ui/page-header";
 import Button from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResponsiveDataTable } from "@/components/ui/data-table";
 // Adjust these paths to wherever your shared components live.
 
 
@@ -120,7 +121,7 @@ export default function PrincipalEventAttendancePage() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8" aria-busy="true" role="status" aria-label="Loading attendance">
+      <div className="w-full space-y-6" aria-busy="true" role="status" aria-label="Loading attendance">
         <Skeleton className="h-5 w-52" />
         <div className="space-y-2">
           <Skeleton className="h-9 w-64" />
@@ -149,7 +150,7 @@ export default function PrincipalEventAttendancePage() {
 
   if (isError || !data) {
     return (
-      <div className="w-full space-y-4 p-4 sm:p-6 lg:p-8">
+      <div className="w-full space-y-4">
         <BackLink onClick={() => router.push("/attendance/principal")} />
         <Card padding="lg" className="border-red-200 bg-red-50">
           <p className="font-semibold text-red-700">
@@ -175,7 +176,7 @@ export default function PrincipalEventAttendancePage() {
   const endItem = Math.min(pagination.page * pagination.limit, pagination.total);
 
   return (
-    <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="w-full space-y-6">
       <div>
         <BackLink onClick={() => router.push("/attendance/principal")} />
         <PageHeader
@@ -301,19 +302,20 @@ export default function PrincipalEventAttendancePage() {
       {/* Student list */}
       <Card padding="sm" className="overflow-hidden !p-0">
         <div className="flex flex-col gap-4 border-b border-border-subtle p-5 md:flex-row md:items-center md:justify-between md:px-6">
-          <div>
+          <div className="min-w-0">
             <h2 className="text-subheading font-bold text-text">Students</h2>
             <p className="mt-0.5 text-caption text-text-muted">
               Mark or update attendance for approved club members.
             </p>
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+          <div className="flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:items-center">
             <Button
               variant="outline"
               size="sm"
               onClick={handleMarkAllPresent}
               disabled={members.length === 0}
+              className="w-full sm:w-auto"
             >
               Mark all on page present
             </Button>
@@ -332,108 +334,132 @@ export default function PrincipalEventAttendancePage() {
           </div>
         </div>
 
-        <div
-          className={`overflow-x-auto transition-opacity ${
-            isFetching ? "opacity-60" : ""
-          }`}
-        >
-          <table className="w-full min-w-[760px] text-left">
-            <thead>
-              <tr className="bg-secondary text-caption font-semibold text-text-muted">
-                <th className="w-14 px-5 py-3">#</th>
-                <th className="px-5 py-3">Student</th>
-                <th className="px-5 py-3">Admission no.</th>
-                <th className="px-5 py-3">Status</th>
-                <th className="px-5 py-3">Marked at</th>
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-border-subtle">
-              {members.map((member, index) => {
-                const status = local[member.studentId];
-                const edited = status !== server[member.studentId];
-
-                return (
-                  <tr
-                    key={member.studentId}
-                    className={`transition-colors hover:bg-secondary-subtle ${
-                      edited ? "bg-primary-subtle/40" : ""
-                    }`}
-                  >
-                    <td className="px-5 py-3.5 text-caption tabular-nums text-text-subtle">
-                      {(page - 1) * LIMIT + index + 1}
-                    </td>
-
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-3">
-                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-label font-bold text-primary">
-                          {member.name.charAt(0).toUpperCase()}
-                        </div>
-                        <span className="font-semibold text-text">
-                          {member.name}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td className="px-5 py-3.5 text-label tabular-nums text-text-muted">
-                      {member.admissionNumber}
-                    </td>
-
-                    <td className="px-5 py-3.5">
-                      <div
-                        role="group"
-                        aria-label={`Attendance for ${member.name}`}
-                        className="inline-flex w-fit rounded-lg border border-border bg-secondary p-0.5"
+        <div className={isFetching ? "opacity-60 transition-opacity" : "transition-opacity"}>
+          <ResponsiveDataTable
+            columns={[
+              {
+                header: "#",
+                mobilePriority: "secondary",
+                hidePriority: "low",
+                cell: (_member, index) => (
+                  <span className="text-caption tabular-nums text-text-subtle">
+                    {(page - 1) * LIMIT + index + 1}
+                  </span>
+                ),
+              },
+              {
+                header: "Student",
+                mobilePriority: "primary",
+                cell: (member) => (
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-label font-bold text-primary">
+                      {member.name.charAt(0).toUpperCase()}
+                    </div>
+                    <span className="truncate font-semibold text-text">{member.name}</span>
+                  </div>
+                ),
+                mobileRenderer: (member) => (
+                  <div className="flex min-w-0 items-center gap-3">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-primary-subtle text-label font-bold text-primary">
+                      {member.name.charAt(0).toUpperCase()}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-text">{member.name}</p>
+                      <p className="truncate text-caption text-text-muted">{member.admissionNumber}</p>
+                    </div>
+                  </div>
+                ),
+              },
+              {
+                header: "Admission no.",
+                mobilePriority: "secondary",
+                cell: (member) => (
+                  <span className="text-label tabular-nums text-text-muted">{member.admissionNumber}</span>
+                ),
+              },
+              {
+                header: "Status",
+                mobilePriority: "secondary",
+                mobileLabel: "Attendance",
+                cell: (member) => {
+                  const status = local[member.studentId];
+                  return (
+                    <div
+                      role="group"
+                      aria-label={`Attendance for ${member.name}`}
+                      className="inline-flex w-fit rounded-lg border border-border bg-secondary p-0.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <SegmentButton
+                        active={status === "present"}
+                        tone="present"
+                        onClick={() => handleStatusChange(member.studentId, "present")}
                       >
-                        <SegmentButton
-                          active={status === "present"}
-                          tone="present"
-                          onClick={() =>
-                            handleStatusChange(member.studentId, "present")
-                          }
-                        >
-                          Present
-                        </SegmentButton>
-                        <SegmentButton
-                          active={status === "absent"}
-                          tone="absent"
-                          onClick={() =>
-                            handleStatusChange(member.studentId, "absent")
-                          }
-                        >
-                          Absent
-                        </SegmentButton>
-                      </div>
-                    </td>
-
-                    <td className="px-5 py-3.5 text-caption tabular-nums text-text-subtle">
-                      {member.markedAt
-                        ? new Date(member.markedAt).toLocaleString(undefined, {
-                            day: "numeric",
-                            month: "short",
-                            hour: "numeric",
-                            minute: "2-digit",
-                          })
-                        : "Not marked"}
-                    </td>
-                  </tr>
-                );
-              })}
-
-              {members.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="px-5 py-16 text-center">
-                    <p className="font-semibold text-text">No students found</p>
-                    <p className="mt-1 text-label text-text-muted">
-                      {search
-                        ? "Try a different name or admission number."
-                        : "This club has no approved members yet."}
-                    </p>
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
+                        Present
+                      </SegmentButton>
+                      <SegmentButton
+                        active={status === "absent"}
+                        tone="absent"
+                        onClick={() => handleStatusChange(member.studentId, "absent")}
+                      >
+                        Absent
+                      </SegmentButton>
+                    </div>
+                  );
+                },
+                mobileRenderer: (member) => {
+                  const status = local[member.studentId];
+                  return (
+                    <div
+                      role="group"
+                      aria-label={`Attendance for ${member.name}`}
+                      className="inline-flex w-full rounded-lg border border-border bg-secondary p-0.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      <SegmentButton
+                        active={status === "present"}
+                        tone="present"
+                        onClick={() => handleStatusChange(member.studentId, "present")}
+                      >
+                        Present
+                      </SegmentButton>
+                      <SegmentButton
+                        active={status === "absent"}
+                        tone="absent"
+                        onClick={() => handleStatusChange(member.studentId, "absent")}
+                      >
+                        Absent
+                      </SegmentButton>
+                    </div>
+                  );
+                },
+              },
+              {
+                header: "Marked at",
+                mobilePriority: "secondary",
+                cell: (member) => (
+                  <span className="text-caption tabular-nums text-text-subtle">
+                    {member.markedAt
+                      ? new Date(member.markedAt).toLocaleString(undefined, {
+                          day: "numeric",
+                          month: "short",
+                          hour: "numeric",
+                          minute: "2-digit",
+                        })
+                      : "Not marked"}
+                  </span>
+                ),
+              },
+            ]}
+            rows={members}
+            getRowKey={(member) => member.studentId}
+            minWidthClassName="min-w-[760px]"
+            emptyState={
+              search
+                ? "No students found. Try a different name or admission number."
+                : "No students found. This club has no approved members yet."
+            }
+          />
         </div>
 
         {pagination.total > 0 && (
@@ -441,14 +467,14 @@ export default function PrincipalEventAttendancePage() {
             <p className="text-label text-text-muted">
               Showing{" "}
               <span className="font-semibold text-text">
-                {startItem}–{endItem}
+                {startItem}-{endItem}
               </span>{" "}
               of{" "}
               <span className="font-semibold text-text">{pagination.total}</span>{" "}
               students
             </p>
 
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
@@ -574,7 +600,7 @@ function SegmentButton({
       type="button"
       onClick={onClick}
       aria-pressed={active}
-      className={`rounded-md px-4 py-1.5 text-caption font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
+      className={`min-w-0 flex-1 rounded-md px-4 py-2 text-caption font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 ${
         active ? activeStyle : "text-text-muted hover:text-text"
       }`}
     >

@@ -13,7 +13,7 @@ export const getCoordinatorStatusController = asyncHandler(
       return res.status(401).json({
         success: false,
         message: "Unauthorized.",
-      });
+      })
     }
 
     const validation = coordinatorQuerySchema.safeParse(req.query);

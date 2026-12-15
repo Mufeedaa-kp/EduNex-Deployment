@@ -1,5 +1,3 @@
-
-
 import { and, count, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "../../config/database.js";
 import { auth } from "../../auth.js";
@@ -33,7 +31,6 @@ export class StaffCreationError extends Error {
     this.name = "StaffCreationError";
   }
 }
-
 
 export const createStaffAccount = async (
   input: CreateStaffInput,

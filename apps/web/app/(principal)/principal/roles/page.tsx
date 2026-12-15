@@ -5,6 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResponsiveDataTable } from "@/components/ui/data-table";
 import {
   createRole,
   getPermissionCatalog,
@@ -97,21 +98,7 @@ export default function RolesPage() {
         </button>
       </header>
 
-      {isPending ? (
-        <section className="overflow-x-auto rounded-xl border border-border bg-surface" aria-busy="true" role="status" aria-label="Loading roles">
-          <div className="space-y-3 p-4">
-            {Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="grid grid-cols-5 gap-4">
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-16" />
-                <Skeleton className="h-6 w-20 rounded-full" />
-              </div>
-            ))}
-          </div>
-        </section>
-      ) : isError ? (
+      {isError ? (
         <section className="rounded-xl border border-border bg-surface p-6">
           <p className="text-sm text-red-600">
             {error instanceof Error ? error.message : "Unable to load roles."}
@@ -125,54 +112,30 @@ export default function RolesPage() {
           </button>
         </section>
       ) : (
-        <section className="overflow-x-auto rounded-xl border border-border bg-surface">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-border bg-background">
-              <tr>
-                <th className="p-4">Role</th>
-                <th className="p-4">Slug</th>
-                <th className="p-4">Description</th>
-                <th className="p-4">Assigned Users</th>
-                <th className="p-4">Type</th>
-              </tr>
-            </thead>
-            <tbody>
-              {roles.map((role) => (
-                <tr
-                  key={role.id}
-                  role="link"
-                  tabIndex={0}
-                  aria-label={`View ${role.name} role details`}
-                  onClick={() => router.push(`/principal/roles/${role.id}`)}
-                  onKeyDown={(event) => {
-                    if (event.key === "Enter" || event.key === " ") {
-                      event.preventDefault();
-                      router.push(`/principal/roles/${role.id}`);
-                    }
-                  }}
-                  className="cursor-pointer border-b border-border last:border-0 hover:bg-background focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
-                >
-                  <td className="p-4 font-medium">{role.name}</td>
-                  <td className="p-4 text-text-muted">{role.slug}</td>
-                  <td className="p-4">{role.description || "No description"}</td>
-                  <td className="p-4">{role.totalAssigned}</td>
-                  <td className="p-4">
-                    <span className="rounded-full bg-background px-3 py-1 text-xs">
-                      {role.isSystem ? "System" : "Custom"}
-                    </span>
-                  </td>
-                </tr>
-              ))}
-              {roles.length === 0 && (
-                <tr>
-                  <td colSpan={5} className="p-8 text-center text-text-muted">
-                    No roles found.
-                  </td>
-                </tr>
-              )}
-            </tbody>
-          </table>
-        </section>
+        <ResponsiveDataTable
+          columns={[
+            { header: "Role", mobilePriority: "primary", cell: (role) => <span className="font-medium text-text">{role.name}</span> },
+            { header: "Slug", mobilePriority: "secondary", cell: (role) => <span className="text-text-muted">{role.slug}</span> },
+            { header: "Description", mobilePriority: "secondary", cell: (role) => role.description || "No description" },
+            { header: "Assigned Users", mobilePriority: "secondary", cell: (role) => role.totalAssigned },
+            {
+              header: "Type",
+              mobilePriority: "secondary",
+              mobileIsStatus: true,
+              cell: (role) => (
+                <span className="rounded-full bg-background px-3 py-1 text-xs">
+                  {role.isSystem ? "System" : "Custom"}
+                </span>
+              ),
+            },
+          ]}
+          rows={roles}
+          loading={isPending}
+          getRowKey={(role) => role.id}
+          minWidthClassName="min-w-[720px]"
+          emptyState="No roles found."
+          onRowClick={(role) => router.push(`/principal/roles/${role.id}`)}
+        />
       )}
 
       {isModalOpen && (

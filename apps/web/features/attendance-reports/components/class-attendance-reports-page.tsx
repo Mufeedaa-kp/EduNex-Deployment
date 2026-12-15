@@ -8,6 +8,8 @@ import Card from "@/components/ui/card";
 import PageLoader from "@/components/ui/page-loader";
 import Input from "@/components/ui/input";
 import { Skeleton } from "@/components/ui/skeleton";
+import { ResponsiveDataTable } from "@/components/ui/data-table";
+import Select from "@/components/ui/select";
 import {
   useAttendanceOverviewQuery,
   useAttendanceSubjectsQuery,
@@ -179,32 +181,27 @@ function StudentDetailDialog({
                   Overall: {data.overall.attended}/{data.overall.total} ({data.overall.percentage}%)
                 </span>
               </div>
-              <div className="overflow-x-auto rounded-xl border border-border">
-                <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead className="border-b border-border bg-background text-xs uppercase text-text-muted">
-                    <tr>
-                      <th className="p-3">Subject</th>
-                      <th className="p-3">Code</th>
-                      <th className="p-3">Sem</th>
-                      <th className="p-3">Attended</th>
-                      <th className="p-3">Percentage</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {data.subjects.map((subject) => (
-                      <tr key={subject.subjectId} className="border-b border-border last:border-0">
-                        <td className="p-3 font-medium">{subject.subjectName}</td>
-                        <td className="p-3 text-text-muted">{subject.subjectCode}</td>
-                        <td className="p-3 text-text-muted">{subject.semester}</td>
-                        <td className="p-3">{subject.attended}/{subject.total}</td>
-                        <td className={`p-3 font-semibold ${subject.belowThreshold ? "text-red-700" : "text-text"}`}>
-                          {subject.percentage}%
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <ResponsiveDataTable
+                columns={[
+                  { header: "Subject", mobilePriority: "primary", cell: (subject) => <span className="font-medium text-text">{subject.subjectName}</span> },
+                  { header: "Code", mobilePriority: "secondary", cell: (subject) => <span className="text-text-muted">{subject.subjectCode}</span> },
+                  { header: "Sem", mobilePriority: "secondary", cell: (subject) => <span className="text-text-muted">{subject.semester}</span> },
+                  { header: "Attended", mobilePriority: "secondary", cell: (subject) => `${subject.attended}/${subject.total}` },
+                  {
+                    header: "Percentage",
+                    mobilePriority: "secondary",
+                    cell: (subject) => (
+                      <span className={subject.belowThreshold ? "font-semibold text-red-700" : "font-semibold text-text"}>
+                        {subject.percentage}%
+                      </span>
+                    ),
+                  },
+                ]}
+                rows={data.subjects}
+                getRowKey={(subject) => subject.subjectId}
+                minWidthClassName="min-w-[560px]"
+                emptyState="No attendance recorded."
+              />
             </>
           )}
         </div>
@@ -311,8 +308,8 @@ export function ClassAttendanceReportsPage({
   const pagination = studentsQuery.data?.pagination;
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 p-6">
-      <div>
+    <div className="mx-auto w-full max-w-6xl space-y-6 p-4 sm:p-6">
+      <div className="min-w-0">
         <h1 className="text-2xl font-semibold text-text">Class Attendance Reports</h1>
         <p className="mt-1 text-sm text-text-muted">{description}</p>
       </div>
@@ -327,20 +324,21 @@ export function ClassAttendanceReportsPage({
       />
 
       <Card className="space-y-4">
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           <Input
             type="search"
             value={search}
             onChange={(event) => { setSearch(event.target.value); setPage(1); }}
             placeholder="Search by name or roll number"
             aria-label="Search students"
+            className="w-full min-w-0"
           />
           {showDepartmentFilter && (
             <select
               value={departmentId}
               onChange={(event) => { setDepartmentId(event.target.value); setSubjectId(""); setPage(1); }}
               aria-label="Filter by department"
-              className="h-10 rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
+              className="h-10 w-full appearance-none truncate rounded-lg border border-border bg-surface pl-3 pr-10 text-sm outline-none focus:border-primary"
             >
               <option value="">All departments</option>
               {(departmentsQuery.data ?? []).map((dept) => (
@@ -352,7 +350,7 @@ export function ClassAttendanceReportsPage({
             value={semester}
             onChange={(event) => { setSemester(event.target.value); setPage(1); }}
             aria-label="Filter by semester"
-            className="h-10 rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
+           className="h-10 w-full appearance-none truncate rounded-lg border border-border bg-surface pl-3 pr-10 text-sm outline-none focus:border-primary"
           >
             <option value="">All semesters</option>
             {Array.from({ length: 12 }, (_, index) => index + 1).map((value) => (
@@ -363,8 +361,8 @@ export function ClassAttendanceReportsPage({
             value={effectiveSubjectId}
             onChange={(event) => { setSubjectId(event.target.value); setPage(1); }}
             aria-label="Filter by subject"
-            className="h-10 rounded-lg border border-border bg-surface px-3 text-sm outline-none focus:border-primary"
-          >
+className="h-10 w-full appearance-none truncate rounded-lg border border-border bg-surface pl-3 pr-10 text-sm outline-none focus:border-primary"
+>
             <option value="">All subjects</option>
             {subjectsQuery.data?.map((subject) => (
               <option key={subject.subjectId} value={subject.subjectId}>
@@ -372,16 +370,16 @@ export function ClassAttendanceReportsPage({
               </option>
             ))}
           </select>
-          <Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setPage(1); }} aria-label="Attendance from date" />
-          <Input type="date" value={to} onChange={(event) => { setTo(event.target.value); setPage(1); }} aria-label="Attendance to date" />
-          <label className="flex items-center gap-2 self-center text-sm text-text">
+          <Input type="date" value={from} onChange={(event) => { setFrom(event.target.value); setPage(1); }} aria-label="Attendance from date" className="w-full min-w-0" />
+          <Input type="date" value={to} onChange={(event) => { setTo(event.target.value); setPage(1); }} aria-label="Attendance to date" className="w-full min-w-0" />
+          <label className="flex min-h-10 items-center gap-2 text-sm text-text">
             <input
               type="checkbox"
               checked={belowThreshold}
               onChange={(event) => { setBelowThreshold(event.target.checked); setPage(1); }}
               className="h-4 w-4 rounded border-border"
             />
-            Below 75% only
+            <span>Below 75% only</span>
           </label>
         </div>
 
@@ -393,53 +391,43 @@ export function ClassAttendanceReportsPage({
             {Array.from({ length: 3 }).map((_, index) => <Skeleton key={index} className="h-10 w-full" />)}
           </div>
         )}
-        <Button variant="secondary" size="sm" onClick={clearFilters}>Clear filters</Button>
+        <Button variant="secondary" size="sm" onClick={clearFilters} className="w-full sm:w-auto">Clear filters</Button>
       </Card>
 
       {studentsQuery.isError ? (
         <InlineBanner message={getErrorMessage(studentsQuery.error)} onRetry={() => void studentsQuery.refetch()} />
-      ) : studentsQuery.isLoading ? (
-        <Card className="space-y-3">{Array.from({ length: 6 }).map((_, index) => <Skeleton key={index} className="h-12 w-full" />)}</Card>
-      ) : students.length === 0 ? (
-        <Card className="p-8 text-center">
-          <p className="font-medium">No students found</p>
-          <p className="mt-2 text-sm text-text-muted">Try a different search or filter combination.</p>
-        </Card>
       ) : (
-        <section className="overflow-x-auto rounded-xl border border-border bg-surface">
-          <table className="w-full min-w-[720px] text-left text-sm">
-            <thead className="border-b border-border bg-background text-xs uppercase text-text-muted">
-              <tr>
-                <th className="p-4">Student</th>
-                <th className="p-4">Roll number</th>
-                <th className="p-4">Semester</th>
-                <th className="p-4">Attended</th>
-                <th className="p-4">Percentage</th>
-                <th className="p-4">Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {students.map((student) => (
-                <tr key={student.studentId} className="border-b border-border last:border-0">
-                  <td className="p-4 font-medium">{student.name}</td>
-                  <td className="p-4 text-text-muted">{student.admissionNumber}</td>
-                  <td className="p-4 text-text-muted">{student.semester}</td>
-                  <td className="p-4">{student.attended}/{student.total}</td>
-                  <td className={`p-4 font-semibold ${student.belowThreshold ? "text-red-700" : "text-text"}`}>{student.percentage}%</td>
-                  <td className="p-4">
-                    <Button variant="secondary" size="sm" onClick={() => setSelectedStudentId(student.studentId)}>View details</Button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </section>
+        <ResponsiveDataTable
+          columns={[
+            { header: "Student", mobilePriority: "primary", cell: (student) => <span className="font-medium text-text">{student.name}</span> },
+            { header: "Roll number", mobilePriority: "secondary", cell: (student) => <span className="text-text-muted">{student.admissionNumber}</span> },
+            { header: "Semester", mobilePriority: "secondary", cell: (student) => <span className="text-text-muted">{student.semester}</span> },
+            { header: "Attended", mobilePriority: "secondary", cell: (student) => `${student.attended}/${student.total}` },
+            {
+              header: "Percentage",
+              mobilePriority: "secondary",
+              cell: (student) => (
+                <span className={student.belowThreshold ? "font-semibold text-red-700" : "font-semibold text-text"}>
+                  {student.percentage}%
+                </span>
+              ),
+            },
+          ]}
+          rows={students}
+          loading={studentsQuery.isLoading}
+          getRowKey={(student) => student.studentId}
+          minWidthClassName="min-w-[720px]"
+          emptyState="No students found. Try a different search or filter combination."
+          rowActions={() => [
+            { label: "View details", onClick: (row) => setSelectedStudentId(row.studentId) },
+          ]}
+        />
       )}
 
       {pagination && pagination.totalPages > 1 && (
-        <div className="flex items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-sm text-text-muted">Page {pagination.page} of {pagination.totalPages} · {pagination.total} total</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button variant="secondary" size="sm" disabled={page <= 1} onClick={() => setPage((current) => current - 1)}>Previous</Button>
             <Button variant="secondary" size="sm" disabled={page >= pagination.totalPages} onClick={() => setPage((current) => current + 1)}>Next</Button>
           </div>
@@ -455,3 +443,4 @@ export function ClassAttendanceReportsPage({
     </div>
   );
 }
+

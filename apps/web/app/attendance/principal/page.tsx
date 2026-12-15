@@ -96,7 +96,7 @@ export default function PrincipalAttendancePage() {
 
   if (isLoading) {
     return (
-      <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8" aria-busy="true" role="status" aria-label="Loading attendance reports">
+      <div className="w-full space-y-6" aria-busy="true" role="status" aria-label="Loading attendance reports">
         <div className="space-y-2"><Skeleton className="h-9 w-56" /><Skeleton className="h-4 w-72 max-w-full" /></div>
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {Array.from({ length: 4 }).map((_, i) => <div key={i} className="rounded-2xl border border-border bg-surface p-5 space-y-2"><Skeleton className="h-4 w-20" /><Skeleton className="h-8 w-12" /></div>)}
@@ -115,7 +115,7 @@ export default function PrincipalAttendancePage() {
 
   if (isError) {
     return (
-      <div className="w-full p-4 sm:p-6 lg:p-8">
+      <div className="w-full">
         <Card padding="lg" className="border-red-200 bg-red-50">
           <p className="font-semibold text-red-700">
             Couldn&apos;t load attendance reports
@@ -137,7 +137,7 @@ export default function PrincipalAttendancePage() {
   ];
 
   return (
-    <div className="w-full space-y-6 p-4 sm:p-6 lg:p-8">
+    <div className="w-full space-y-6">
       <PageHeader
         title="Attendance reports"
         description="View and manage event attendance across all departments."

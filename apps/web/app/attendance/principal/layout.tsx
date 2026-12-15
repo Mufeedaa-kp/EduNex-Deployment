@@ -1,13 +1,11 @@
-import { RouteGuard } from "@/features/auth/components/route-guard";
+"use client";
+
+import PrincipalLayout from "@/app/(principal)/principal/layout";
 
 export default function PrincipalAttendanceLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return (
-    <RouteGuard roles={["super-admin"]}>
-      {children}
-    </RouteGuard>
-  );
+  return <PrincipalLayout>{children}</PrincipalLayout>;
 }

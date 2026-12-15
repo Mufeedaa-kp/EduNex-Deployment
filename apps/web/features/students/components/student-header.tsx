@@ -1,8 +1,8 @@
 "use client";
 
-import {
-  useRegisterHeaderSearch,
-} from "@/components/layout/header-search";
+import { LogOut } from "lucide-react";
+
+import { useRegisterHeaderSearch } from "@/components/layout/header-search";
 import PortalHeader from "@/components/layout/portal-header";
 import Button from "@/components/ui/button";
 import { NotificationBell } from "@/features/notifications/api/components/notification-bell";
@@ -15,8 +15,6 @@ interface StudentHeaderProps {
   onSwitchMode?: () => void;
   onLogout: () => void;
   isSigningOut?: boolean;
-  title?: string;
-  subtitle?: string;
 }
 
 export default function StudentHeader({
@@ -27,32 +25,32 @@ export default function StudentHeader({
   onSwitchMode,
   onLogout,
   isSigningOut = false,
-  title = "Student dashboard",
-  subtitle = "Your personal campus space",
 }: StudentHeaderProps) {
   useRegisterHeaderSearch(
     onSearchChange
       ? {
           value: search,
           onChange: onSearchChange,
-          placeholder: "Search events",
+          placeholder: "Search upcoming events",
         }
       : null,
   );
 
   return (
     <PortalHeader
-      title={title}
-      subtitle={subtitle}
-      breadcrumb="Student Portal"
       onOpenMobileMenu={onOpenMobileMenu}
       menuBreakpoint="lg"
       notifications={<NotificationBell role="student" />}
       switchButton={
         canSwitchMode && onSwitchMode ? (
-          <Button type="button" variant="primary" size="md" onClick={onSwitchMode}>
+          <Button
+            type="button"
+            size="md"
+            onClick={onSwitchMode}
+            className="rounded-xl bg-primary px-4 text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-md"
+          >
             <span className="sm:hidden">Coordinator</span>
-            <span className="hidden sm:inline">Switch to coordinator</span>
+            <span className="hidden sm:inline">Switch to Coordinator</span>
           </Button>
         ) : null
       }
@@ -63,8 +61,11 @@ export default function StudentHeader({
           size="md"
           onClick={onLogout}
           disabled={isSigningOut}
+          className="rounded-xl border-primary/25 bg-white px-4 text-primary transition-all duration-200 hover:-translate-y-0.5 hover:border-primary hover:bg-primary hover:text-primary-foreground hover:shadow-md"
         >
-          {isSigningOut ? "Signing out..." : "Log out"}
+          <LogOut aria-hidden="true" className="h-4 w-4" />
+          <span className="hidden sm:inline">{isSigningOut ? "Signing out..." : "Log out"}</span>
+          <span className="sm:hidden">{isSigningOut ? "..." : "Log out"}</span>
         </Button>
       }
     />

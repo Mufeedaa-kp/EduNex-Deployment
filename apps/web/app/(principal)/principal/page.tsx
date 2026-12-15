@@ -9,6 +9,7 @@ import { authClient } from "@/lib/auth-client";
 import { getPrincipalDashboard } from "@/features/principal/api/principal";
 import { DashboardBarChart, DashboardError, DashboardSkeleton, DonutChart, RecentList, StatCard } from "@/components/dashboard";
 import Card from "@/components/ui/card";
+import { ResponsiveDataTable, type DataTableColumn } from "@/components/ui/data-table";
 
 export default function PrincipalDashboardPage() {
   const router = useRouter();
@@ -38,6 +39,23 @@ export default function PrincipalDashboardPage() {
 
   const d = data.data;
   const stats = d.stats;
+
+  type DepartmentSummaryRow = (typeof d.departmentSummaries)[number];
+  type FacultyOverviewRow = (typeof d.facultyOverview)[number];
+
+  const departmentColumns: DataTableColumn<DepartmentSummaryRow>[] = [
+    { header: "Department", mobilePriority: "primary", cell: (row) => <span className="font-medium text-text">{row.departmentName}</span> },
+    { header: "HOD", mobilePriority: "secondary", cell: (row) => <span className="text-text-muted">{row.hodName ?? "Unassigned"}</span> },
+    { header: "Faculty", mobilePriority: "secondary", cell: (row) => row.facultyCount },
+    { header: "Students", mobilePriority: "secondary", cell: (row) => row.studentCount },
+  ];
+
+  const facultyColumns: DataTableColumn<FacultyOverviewRow>[] = [
+    { header: "Name", mobilePriority: "primary", cell: (row) => <span className="font-medium text-text">{row.name}</span> },
+    { header: "Department", mobilePriority: "secondary", cell: (row) => <span className="text-text-muted">{row.departmentName ?? "—"}</span> },
+    { header: "Designation", mobilePriority: "secondary", cell: (row) => <span className="text-text-muted">{row.designation ?? "—"}</span> },
+    { header: "Role", mobilePriority: "secondary", cell: (row) => <span className="capitalize text-text-muted">{row.role}</span> },
+  ];
 
   return (
     <div className="space-y-6">
@@ -99,38 +117,21 @@ export default function PrincipalDashboardPage() {
       </section>
 
       <section className="grid gap-6 xl:grid-cols-3">
-        <Card padding="lg" className="xl:col-span-2 overflow-hidden">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
+        <Card padding="lg" className="xl:col-span-2 min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-subheading font-bold text-text">Departments</h2>
               <p className="mt-1 text-caption text-text-muted">Department overview and leadership.</p>
             </div>
             <Link href="/principal/departments" className="text-caption font-semibold text-primary hover:underline">View all</Link>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[560px] text-left text-label">
-              <thead className="text-caption text-text-muted">
-                <tr className="border-b border-border">
-                  <th className="py-2 pr-3 font-medium">Department</th>
-                  <th className="py-2 pr-3 font-medium">HOD</th>
-                  <th className="py-2 pr-3 font-medium">Faculty</th>
-                  <th className="py-2 font-medium">Students</th>
-                </tr>
-              </thead>
-              <tbody>
-                {d.departmentSummaries.length === 0 ? (
-                  <tr><td colSpan={4} className="py-8 text-center text-text-muted">No departments found.</td></tr>
-                ) : d.departmentSummaries.map((dept) => (
-                  <tr key={dept.departmentId} className="border-b border-border-subtle last:border-0">
-                    <td className="py-3 pr-3 font-medium text-text">{dept.departmentName}</td>
-                    <td className="py-3 pr-3 text-text-muted">{dept.hodName ?? "Unassigned"}</td>
-                    <td className="py-3 pr-3 text-text">{dept.facultyCount}</td>
-                    <td className="py-3 text-text">{dept.studentCount}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ResponsiveDataTable
+            columns={departmentColumns}
+            rows={d.departmentSummaries}
+            getRowKey={(row) => row.departmentId}
+            minWidthClassName="min-w-[560px]"
+            emptyState="No departments found."
+          />
         </Card>
 
         <RecentList
@@ -160,40 +161,21 @@ export default function PrincipalDashboardPage() {
       </section>
 
       <section>
-        <Card padding="lg">
-          <div className="mb-4 flex items-center justify-between gap-3">
-            <div>
+        <Card padding="lg" className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
               <h2 className="text-subheading font-bold text-text">Faculty overview</h2>
               <p className="mt-1 text-caption text-text-muted">HODs and faculty across the college.</p>
             </div>
             <Link href="/principal/staff" className="text-caption font-semibold text-primary hover:underline">View all</Link>
           </div>
-          {d.facultyOverview.length === 0 ? (
-            <p className="py-6 text-center text-label text-text-muted">No faculty records found.</p>
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[520px] text-left text-label">
-                <thead className="text-caption text-text-muted">
-                  <tr className="border-b border-border">
-                    <th className="py-2 pr-3 font-medium">Name</th>
-                    <th className="py-2 pr-3 font-medium">Department</th>
-                    <th className="py-2 pr-3 font-medium">Designation</th>
-                    <th className="py-2 font-medium">Role</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {d.facultyOverview.map((f) => (
-                    <tr key={f.id} className="border-b border-border-subtle last:border-0">
-                      <td className="py-3 pr-3 font-medium text-text">{f.name}</td>
-                      <td className="py-3 pr-3 text-text-muted">{f.departmentName ?? "—"}</td>
-                      <td className="py-3 pr-3 text-text-muted">{f.designation ?? "—"}</td>
-                      <td className="py-3 text-text-muted capitalize">{f.role}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
+          <ResponsiveDataTable
+            columns={facultyColumns}
+            rows={d.facultyOverview}
+            getRowKey={(row) => row.id}
+            minWidthClassName="min-w-[520px]"
+            emptyState="No faculty records found."
+          />
         </Card>
       </section>
     </div>

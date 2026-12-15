@@ -31,17 +31,6 @@ export default function CoordinatorLayout({ children }: { children: ReactNode })
       item.href === "/announcement/coordinator",
   );
 
-  const currentPage =
-    pathname === "/club-coordinator/notifications"
-      ? "Notifications"
-      : pathname === "/announcement/coordinator"
-        ? "Announcements"
-        : navigation.find(
-            (item) =>
-              pathname === item.href ||
-              (item.href !== "/club-coordinator" && pathname.startsWith(`${item.href}/`)),
-          )?.label ?? "Dashboard";
-
   const userName = me?.user?.name ?? "User";
 
   return (
@@ -114,8 +103,6 @@ export default function CoordinatorLayout({ children }: { children: ReactNode })
 
       <div className="min-w-0 md:ml-64">
         <PortalHeader
-          title={currentPage}
-          breadcrumb={`Club Coordinator / ${currentPage}`}
           onOpenMobileMenu={() => setIsSidebarOpen(true)}
           mobileMenuExpanded={isSidebarOpen}
           notifications={<NotificationBell role="coordinator" />}
@@ -124,13 +111,13 @@ export default function CoordinatorLayout({ children }: { children: ReactNode })
             mode === "coordinator" || isSuperAdmin ? (
               <Link
                 href="/club-coordinator/profile"
-                className="flex items-center gap-2 rounded-xl p-1 transition hover:bg-secondary sm:gap-3"
+                className="group flex items-center gap-2 rounded-xl px-1.5 py-1 transition duration-200 hover:bg-primary-subtle/60 sm:gap-3 sm:px-2"
               >
                 <div className="hidden text-right sm:block">
-                  <p className="text-label font-semibold text-text">{userName}</p>
+                  <p className="max-w-[160px] truncate text-label font-semibold text-text">{userName}</p>
                   <p className="text-caption text-text-muted">Club Coordinator</p>
                 </div>
-                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-primary-subtle font-bold text-primary">
+                <div className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-primary-subtle to-[#dbe7fb] text-sm font-bold text-primary ring-2 ring-white shadow-sm transition group-hover:shadow">
                   {initials(userName)}
                 </div>
               </Link>

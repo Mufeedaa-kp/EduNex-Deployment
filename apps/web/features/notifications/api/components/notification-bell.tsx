@@ -59,13 +59,13 @@ export function NotificationBell({ role }: { role: NotificationRole }) {
           setOpen(false);
           router.push(allPage);
         }}
-        className="relative inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+        className="relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-transparent text-text-muted transition duration-200 hover:border-border hover:bg-secondary hover:text-text focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
         aria-label="Notifications"
       >
         <Bell className="h-5 w-5" />
 
         {unread > 0 && (
-          <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold text-white">
+          <span className="absolute -right-0.5 -top-0.5 flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-semibold leading-none text-white ring-2 ring-white shadow-sm">
             {unread > 9 ? "9+" : unread}
           </span>
         )}

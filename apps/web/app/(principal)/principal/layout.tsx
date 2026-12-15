@@ -38,6 +38,10 @@ export default function PrincipalLayout({
       title: "Announcements",
       subtitle: "Stay updated with campus, department and club news",
     },
+    "/attendance/principal": {
+      title: "Event Attendance",
+      subtitle: "View and manage event attendance across all departments",
+    },
     "/principal/issues": {
       title: "Issues",
       subtitle: "Track issues sent across the college",
@@ -70,7 +74,9 @@ export default function PrincipalLayout({
 
   const currentPage =
     pageDetails[pathname]
-    ?? (pathname.startsWith("/principal/issues/")
+    ?? (pathname.startsWith("/attendance/principal/")
+      ? pageDetails["/attendance/principal"]
+      : pathname.startsWith("/principal/issues/")
       ? pageDetails["/principal/issues/detail"]
       : pathname.startsWith("/principal/lost-found/")
         ? pageDetails["/principal/lost-found/detail"]

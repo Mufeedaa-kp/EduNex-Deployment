@@ -2,7 +2,9 @@
 
 import { useState } from "react";
 import Button from "@/components/ui/button";
+import Field from "@/components/ui/field";
 import Input from "@/components/ui/input";
+import Select from "@/components/ui/select";
 import { useClubsQuery } from "@/features/clubs/api/club-query";
 import { retryUnlessAuthError, useCreateCoordinator } from "@/features/coordinator/api/coordinator-query";
 import { useDepartment } from "@/features/departments/api/department-query";
@@ -104,17 +106,17 @@ export default function CreateStudentModal({
           <Field label="Admission number" error={errors.admissionNumber}><Input value={admissionNumber} onChange={(e) => setAdmissionNumber(e.target.value)} maxLength={30} disabled={mutation.isPending} /></Field>
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label="Department" error={errors.departmentId}>
-              <select value={departmentId} onChange={(e) => { setDepartmentId(e.target.value); setClubId(""); setErrors((current) => { const next = { ...current }; delete next.clubId; return next; }); }} disabled={departmentQuery.isPending || departmentQuery.isError || mutation.isPending} className="w-full rounded-lg border border-border bg-background px-3 py-2 disabled:opacity-60">
+              <Select value={departmentId} onChange={(e) => { setDepartmentId(e.target.value); setClubId(""); setErrors((current) => { const next = { ...current }; delete next.clubId; return next; }); }} disabled={departmentQuery.isPending || departmentQuery.isError || mutation.isPending}>
                 <option value="">Select department</option>
                 {(departmentQuery.data ?? []).map((department) => <option key={department.id} value={department.id}>{department.name} ({department.code})</option>)}
-              </select>
+              </Select>
               {departmentQuery.isError && <span className="block text-xs font-normal text-red-600">Unable to load departments. <button type="button" onClick={() => void departmentQuery.refetch()} className="underline">Try again</button></span>}
             </Field>
             <Field label="Semester" error={errors.semester}>
-              <select value={semester} onChange={(e) => setSemester(e.target.value)} disabled={mutation.isPending} className="w-full rounded-lg border border-border bg-background px-3 py-2">
+              <Select value={semester} onChange={(e) => setSemester(e.target.value)} disabled={mutation.isPending}>
                 <option value="">Select semester</option>
                 {[1, 2, 3, 4, 5, 6, 7, 8].map((item) => <option key={item} value={item}>Semester {item}</option>)}
-              </select>
+              </Select>
             </Field>
           </div>
           <Field label="Phone number (optional)" error={errors.phone}><Input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="Include country code" disabled={mutation.isPending} /></Field>
@@ -126,10 +128,10 @@ export default function CreateStudentModal({
             </label>
             {assignAsCoordinator && (
               <Field label="Coordinator club" error={errors.clubId}>
-                <select value={clubId} onChange={(event) => { setClubId(event.target.value); setErrors((current) => { const next = { ...current }; delete next.clubId; return next; }); }} disabled={!departmentId || clubsQuery.isPending || clubsQuery.isError || mutation.isPending || createdStudentId !== null} className="w-full rounded-lg border border-border bg-background px-3 py-2 disabled:opacity-60">
+                <Select value={clubId} onChange={(event) => { setClubId(event.target.value); setErrors((current) => { const next = { ...current }; delete next.clubId; return next; }); }} disabled={!departmentId || clubsQuery.isPending || clubsQuery.isError || mutation.isPending || createdStudentId !== null}>
                   <option value="">Select club</option>
                   {availableClubs.map((club) => <option key={club.id} value={club.id}>{club.name}</option>)}
-                </select>
+                </Select>
                 {!departmentId && <span className="block text-xs font-normal text-text-muted">Select a department to load its clubs.</span>}
                 {clubsQuery.isPending && <span className="block text-xs font-normal text-text-muted">Loading clubs...</span>}
                 {clubsQuery.isError && <span className="block text-xs font-normal text-red-600">Unable to load clubs. <button type="button" onClick={() => void clubsQuery.refetch()} className="underline">Try again</button></span>}
@@ -158,8 +160,4 @@ export default function CreateStudentModal({
       </section>
     </div>
   );
-}
-
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return <label className="block space-y-1.5 text-sm font-medium"><span>{label}</span>{children}{error && <span className="block text-xs font-normal text-red-600">{error}</span>}</label>;
 }

@@ -41,9 +41,9 @@ export default function PortalHeader({
 
   return (
     <header
-      className={`sticky top-0 z-30 border-b border-border/80 bg-white/95 shadow-sm backdrop-blur ${className}`}
+      className={`sticky top-0 z-30 box-border border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur ${className}`}
     >
-      <div className="page-container flex min-h-[68px] items-center gap-3 py-3 sm:gap-4">
+      <div className="page-container flex h-[var(--topbar-height)] items-center gap-3 sm:gap-4">
         {onOpenMobileMenu ? (
           <Button
             type="button"

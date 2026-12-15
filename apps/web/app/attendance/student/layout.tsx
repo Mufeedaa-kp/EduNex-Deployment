@@ -31,8 +31,7 @@ function StudentAttendanceLayoutContent({
   return (
     <div className="min-h-screen bg-background text-text">
       <StudentHeader
-        title="Event Attendance"
-        subtitle="View your event attendance records"
+       
         onOpenMobileMenu={() => setIsSidebarOpen(true)}
         onLogout={handleLogout}
         isSigningOut={isSigningOut}

@@ -56,13 +56,13 @@ export default function HodAttendanceLayout({
       <div className="min-h-screen bg-background text-text">
         {/* Desktop Sidebar */}
         <aside className="fixed inset-y-0 left-0 z-30 hidden w-[260px] border-r border-border bg-surface lg:block">
-          <div className="flex h-20 items-center gap-3 border-b border-border px-6">
+          <div className="box-border flex h-[var(--topbar-height)] items-center gap-3 border-b border-slate-200 px-5">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-lg font-bold text-white">
               E
             </div>
 
             <div>
-              <h1 className="text-lg font-bold">EduNex</h1>
+              <h1 className="text-lg font-bold leading-tight">EduNex</h1>
               <p className="text-xs text-text-muted">HOD Workspace</p>
             </div>
           </div>
@@ -106,13 +106,13 @@ export default function HodAttendanceLayout({
         {/* Main Content */}
         <div className="lg:pl-[260px]">
           {/* Header */}
-          <header className="sticky top-0 z-20 flex h-20 items-center justify-between border-b border-border bg-surface px-4 sm:px-8">
-            <div className="flex items-center gap-3">
+          <header className="sticky top-0 z-20 box-border border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+            <div className="flex h-[var(--topbar-height)] items-center gap-3 px-4 sm:px-6">
               {/* Mobile Menu */}
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((prev) => !prev)}
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-border hover:bg-background lg:hidden"
+                className="flex h-10 w-10 items-center justify-center rounded-xl border border-border text-text-muted transition hover:bg-secondary hover:text-text lg:hidden"
                 aria-label="Toggle navigation menu"
               >
                 {mobileMenuOpen ? (
@@ -122,18 +122,12 @@ export default function HodAttendanceLayout({
                 )}
               </button>
 
-              <div>
-                <p className="text-xs text-text-muted">
-                  EduNex / HOD Workspace
-                </p>
+              <div className="flex-1" />
 
-                <h2 className="font-semibold">
-                  {activeItem?.label ?? "HOD Portal"}
-                </h2>
+              <div className="ml-auto flex items-center gap-2 sm:gap-3">
+                <NotificationBell role="hod" />
               </div>
             </div>
-
-            <NotificationBell role="hod" />
           </header>
 
           {/* Mobile Menu */}

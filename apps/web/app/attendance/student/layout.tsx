@@ -29,25 +29,22 @@ function StudentAttendanceLayoutContent({
     router.push("/club-coordinator/events");
   }
   return (
-    <div className="min-h-screen bg-background text-text">
-      <StudentHeader
-       
-        onOpenMobileMenu={() => setIsSidebarOpen(true)}
-        onLogout={handleLogout}
-        isSigningOut={isSigningOut}
-        canSwitchMode={canSwitchMode}
-        onSwitchMode={handleSwitchMode}
+    <div className="min-h-screen bg-background text-text lg:flex">
+      <StudentSidebar
+        isOpen={isSidebarOpen}
+        onClose={() => setIsSidebarOpen(false)}
       />
 
-      <div className="flex min-h-[calc(100vh-76px)]">
-        <StudentSidebar
-          isOpen={isSidebarOpen}
-          onClose={() => setIsSidebarOpen(false)}
+      <div className="min-w-0 flex-1">
+        <StudentHeader
+          onOpenMobileMenu={() => setIsSidebarOpen(true)}
+          onLogout={handleLogout}
+          isSigningOut={isSigningOut}
+          canSwitchMode={canSwitchMode}
+          onSwitchMode={handleSwitchMode}
         />
 
-        <main className="min-w-0 flex-1">
-          {children}
-        </main>
+        <main className="min-w-0">{children}</main>
       </div>
     </div>
   );

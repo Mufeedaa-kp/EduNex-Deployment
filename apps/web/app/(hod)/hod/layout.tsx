@@ -43,66 +43,6 @@ export default function HodLayout({
             ? "\u25a6"
             : item.icon,
       }));
-
-  const pageDetails: Record<string, { title: string; subtitle: string }> = {
-    "/announcement/hod": {
-      title: "Announcements",
-      subtitle: "Stay updated with campus, department and club news",
-    },
-    "/hod/notifications": {
-      title: "Notifications",
-      subtitle: "Stay up to date with campus activity",
-    },
-    "/attendance/hod": {
-      title: "Event Attendance Reports",
-      subtitle: "View department event attendance",
-    },
-    "/hod/issues": {
-      title: "Issues",
-      subtitle: "Track issues raised by your department",
-    },
-    "/hod/issues/new": {
-      title: "New Issue",
-      subtitle: "Raise a concern with the right person",
-    },
-    "/hod/issues/detail": {
-      title: "Issue Thread",
-      subtitle: "Review replies and updates",
-    },
-    "/hod/lost-found": {
-      title: "Lost & Found",
-      subtitle: "Campus-wide lost and found items",
-    },
-    "/hod/lost-found/new": {
-      title: "Report Found Item",
-      subtitle: "Add photos and verification questions",
-    },
-    "/hod/lost-found/my-claims": {
-      title: "My Claims",
-      subtitle: "Track claims you submitted",
-    },
-    "/hod/lost-found/detail": {
-      title: "Item Details",
-      subtitle: "Review the item and claim activity",
-    },
-  };
-
-  const currentPage =
-    pageDetails[pathname]
-    ?? (pathname.startsWith("/attendance/hod/")
-      ? {
-          title: "Event Attendance",
-          subtitle: "View department event attendance",
-        }
-      : pathname.startsWith("/hod/issues/")
-        ? pageDetails["/hod/issues/detail"]
-        : pathname.startsWith("/hod/lost-found/")
-          ? pageDetails["/hod/lost-found/detail"]
-          : {
-              title: "HOD Portal",
-              subtitle: "Department management and administration",
-            });
-
   return (
     <RouteGuard roles={["hod"]}>
     <div className="min-h-screen bg-background text-text md:flex">
@@ -120,12 +60,12 @@ export default function HodLayout({
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="border-b border-border p-6">
-          <h1 className="text-2xl font-bold text-primary">
+        <div className="box-border flex h-[var(--topbar-height)] flex-col justify-center border-b border-slate-200 px-5">
+          <h1 className="text-lg font-bold leading-tight text-primary">
             EduNex
           </h1>
 
-          <p className="mt-1 text-sm text-text-muted">
+          <p className="text-xs text-text-muted">
             HOD Administration
           </p>
         </div>
@@ -168,9 +108,6 @@ export default function HodLayout({
 
       <div className="min-w-0 flex-1">
         <PortalHeader
-          title={currentPage.title}
-          subtitle={currentPage.subtitle}
-          breadcrumb="HOD Portal"
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           mobileMenuExpanded={mobileMenuOpen}
           notifications={<NotificationBell role="hod" />}

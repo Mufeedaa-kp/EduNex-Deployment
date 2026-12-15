@@ -49,12 +49,12 @@ export default function CoordinatorLayout({ children }: { children: ReactNode })
           isSidebarOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="box-border flex h-[var(--topbar-height)] items-center justify-between border-b border-slate-200 px-6">
+        <div className="box-border flex h-[var(--topbar-height)] items-center justify-between border-b border-slate-200 px-5">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-xl font-bold text-primary-foreground">E</div>
             <div>
-              <h1 className="text-xl font-bold tracking-tight text-text">EduNex</h1>
-              <p className="text-caption text-text-muted">Coordinator Workspace</p>
+              <h1 className="text-lg font-bold leading-tight text-text">EduNex</h1>
+              <p className="text-xs text-text-muted">Coordinator Workspace</p>
             </div>
           </div>
           <button

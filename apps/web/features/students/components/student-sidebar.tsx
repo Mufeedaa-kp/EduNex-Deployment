@@ -45,7 +45,7 @@ export default function StudentSidebar({
           }
         `}
       >
-        <div className="flex min-h-[76px] items-center justify-between border-b border-border px-5">
+        <div className="box-border flex h-[var(--topbar-height)] items-center justify-between border-b border-slate-200 px-5">
           <Link
             href="/student/dashboard"
             onClick={onClose}

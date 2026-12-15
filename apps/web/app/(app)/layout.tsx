@@ -126,9 +126,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <div className="min-w-0 flex-1">
         <PortalHeader
-          title={me.user?.name ?? "User"}
-          subtitle={me.user?.email ?? undefined}
-          breadcrumb={portalLabel}
+          title={["student", "coordinator"].includes(notificationRole) ? undefined : (me.user?.name ?? "User")}
+          subtitle={["student", "coordinator"].includes(notificationRole) ? undefined : (me.user?.email ?? undefined)}
+          breadcrumb={["student", "coordinator"].includes(notificationRole) ? undefined : portalLabel}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           mobileMenuExpanded={mobileMenuOpen}
           notifications={<NotificationBell role={notificationRole} />}

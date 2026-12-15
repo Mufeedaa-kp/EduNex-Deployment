@@ -10,6 +10,8 @@ import {
   type ReactNode,
 } from "react";
 
+import { Search } from "lucide-react";
+
 import SearchInput from "@/components/ui/search-input";
 
 export type HeaderSearchConfig = {
@@ -89,7 +91,8 @@ export function HeaderSearchSlot({ className = "" }: { className?: string }) {
       value={config.value}
       onChange={(event) => config.onChange(event.target.value)}
       onClear={() => config.onChange("")}
-      className="h-10 py-2"
+      icon={<Search className="h-4 w-4 text-primary/60" />}
+      className="h-11 rounded-full border-border/80 bg-secondary/70 py-2 pl-10 pr-10 shadow-none transition focus:border-primary/40 focus:bg-white focus:ring-primary/15"
       containerClassName={className}
     />
   );

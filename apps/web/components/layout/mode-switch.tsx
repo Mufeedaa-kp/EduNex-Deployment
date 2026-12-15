@@ -1,5 +1,7 @@
 "use client";
 
+import { ArrowLeftRight } from "lucide-react";
+
 import { useAccess } from "@/lib/navigation/access";
 import Button from "../ui/button";
 
@@ -15,9 +17,13 @@ export function ModeSwitch() {
     <Button
       type="button"
       onClick={() => setMode(next)}
-      className="rounded-xl border "
+      className="rounded-xl bg-primary px-4 text-primary-foreground shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:bg-primary-hover hover:shadow-md"
     >
-      {mode === "student" ? "Switch to Coordinator" : "Switch to Student"}
+      <ArrowLeftRight aria-hidden="true" className="h-4 w-4 sm:hidden" />
+      <span className="sm:hidden">{mode === "student" ? "Coordinator" : "Student"}</span>
+      <span className="hidden sm:inline">
+        {mode === "student" ? "Switch to Coordinator" : "Switch to Student"}
+      </span>
     </Button>
   );
 }

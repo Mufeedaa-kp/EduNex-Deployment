@@ -56,7 +56,7 @@ export default function StudentSidebar({
             </div>
 
             <div>
-              <p className="text-lg font-extrabold text-text">
+              <p className="text-lg font-bold leading-tight text-text">
                 EduNex
               </p>
               <p className="text-xs text-text-muted">

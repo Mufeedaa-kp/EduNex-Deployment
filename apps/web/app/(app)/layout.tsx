@@ -89,9 +89,9 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
           mobileMenuOpen ? "translate-x-0" : "-translate-x-full"
         }`}
       >
-        <div className="border-b border-border p-6">
-          <h1 className="text-2xl font-bold text-primary">EduNex</h1>
-          <p className="mt-1 text-sm text-text-muted">{portalLabel}</p>
+        <div className="box-border flex h-[var(--topbar-height)] flex-col justify-center border-b border-slate-200 px-5">
+          <h1 className="text-lg font-bold leading-tight text-primary">EduNex</h1>
+          <p className="truncate text-xs text-text-muted">{portalLabel}</p>
         </div>
 
         <nav className="flex-1 space-y-1 overflow-y-auto p-4">
@@ -126,9 +126,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
 
       <div className="min-w-0 flex-1">
         <PortalHeader
-          title={["student", "coordinator"].includes(notificationRole) ? undefined : (me.user?.name ?? "User")}
-          subtitle={["student", "coordinator"].includes(notificationRole) ? undefined : (me.user?.email ?? undefined)}
-          breadcrumb={["student", "coordinator"].includes(notificationRole) ? undefined : portalLabel}
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
           mobileMenuExpanded={mobileMenuOpen}
           notifications={<NotificationBell role={notificationRole} />}

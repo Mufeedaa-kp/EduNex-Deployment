@@ -43,54 +43,6 @@ function TeacherLayoutContent({
     },
     null,
   );
-
-  const getPageDescription = () => {
-    if (pathname === "/teacher/notifications") {
-      return "Stay up to date with campus activity";
-    }
-
-    if (pathname === "/attendance/faculty") {
-      return "View event attendance records";
-    }
-
-    if (pathname.startsWith("/attendance/faculty/")) {
-      return "View event attendance details";
-    }
-
-    if (pathname === "/announcement/faculty") {
-      return "Stay informed with campus announcements";
-    }
-
-    return "Teacher workspace and academic activities";
-  };
-
-  const pageTitleMap: Record<string, string> = {
-    "/announcement/faculty": "Announcements",
-    "/teacher/issues": "Issues",
-    "/teacher/issues/new": "New Issue",
-    "/teacher/issues/detail": "Issue Thread",
-    "/teacher/lost-found": "Lost & Found",
-    "/teacher/lost-found/new": "Report Found Item",
-    "/teacher/lost-found/my-claims": "My Claims",
-    "/teacher/lost-found/detail": "Item Details",
-  };
-
-  const headerTitle =
-    pageTitleMap[pathname] ??
-    (pathname.startsWith("/teacher/issues/")
-      ? pageTitleMap["/teacher/issues/detail"]
-      : pathname.startsWith("/teacher/lost-found/")
-        ? pageTitleMap["/teacher/lost-found/detail"]
-        : null) ??
-    (pathname === "/teacher/notifications"
-      ? "Notifications"
-      : pathname === "/attendance/faculty"
-        ? "Event Attendance Reports"
-        : pathname.startsWith("/attendance/faculty/")
-          ? "Event Attendance"
-          : (menuItems.find((item) => item.href === activeHref)
-              ?.label ?? "Teacher Portal"));
-
   if (isPending) {
     return (
       <div className="flex min-h-screen items-center justify-center">
@@ -110,9 +62,6 @@ function TeacherLayoutContent({
       </div>
     );
   }
-
-  const pageDescription = getPageDescription();
-
   return (
     <div className="min-h-screen bg-background text-text md:flex">
 
@@ -135,21 +84,19 @@ function TeacherLayoutContent({
         }`}
       >
         {/* Branding */}
-        <div className="border-b border-border p-6">
-          <div className="flex items-center gap-3">
-            <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-xl font-extrabold text-primary-foreground shadow-sm">
-              E
-            </div>
+        <div className="box-border flex h-[var(--topbar-height)] items-center gap-3 border-b border-slate-200 px-5">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-xl font-extrabold text-primary-foreground shadow-sm">
+            E
+          </div>
 
-            <div>
-              <h1 className="text-2xl font-bold text-primary">
-                EduNex
-              </h1>
+          <div>
+            <h1 className="text-lg font-bold leading-tight text-primary">
+              EduNex
+            </h1>
 
-              <p className="mt-0.5 text-sm text-text-muted">
-                Teacher Workspace
-              </p>
-            </div>
+            <p className="text-xs text-text-muted">
+              Teacher Workspace
+            </p>
           </div>
         </div>
 
@@ -193,35 +140,27 @@ function TeacherLayoutContent({
       <div className="min-w-0 flex-1">
 
         {/* Header */}
-        <header className="sticky top-0 z-30 border-b border-border bg-surface/95 px-4 py-4 backdrop-blur-md sm:px-6">
-          <div className="flex items-center gap-4">
+        <header className="sticky top-0 z-30 box-border border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+          <div className="flex h-[var(--topbar-height)] items-center gap-3 px-4 sm:px-6">
             {/* Mobile menu button */}
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open navigation menu"
-              className="rounded-lg border border-border px-3 py-2 text-lg transition hover:bg-background md:hidden"
+              className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-border text-text-muted transition hover:bg-secondary hover:text-text md:hidden"
             >
               ☰
             </button>
 
-            {/* Page information */}
-            <div className="min-w-0 flex-1">
-              <h2 className="truncate font-semibold text-text">
-                {headerTitle}
-              </h2>
+            <div className="flex-1" />
 
-              <p className="truncate text-xs text-text-muted">
-                {pageDescription}
-              </p>
+            <div className="ml-auto flex min-w-0 items-center justify-end gap-2 sm:gap-3">
+              <HeaderSearchSlot className="hidden w-[280px] min-w-0 md:block lg:w-[340px]" />
+              <NotificationBell role="faculty" />
             </div>
-
-            <HeaderSearchSlot className="hidden w-56 md:block" />
-            {/* Notifications */}
-            <NotificationBell role="faculty" />
           </div>
           {config ? (
-            <div className="mt-3 md:hidden">
+            <div className="px-4 pb-3 md:hidden sm:px-6">
               <HeaderSearchSlot className="w-full" />
             </div>
           ) : null}

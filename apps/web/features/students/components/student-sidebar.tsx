@@ -34,11 +34,10 @@ export default function StudentSidebar({
 
       <aside
         className={`
-          fixed inset-y-0 left-0 z-50 flex w-72 flex-col
+          fixed inset-y-0 left-0 z-50 flex h-screen w-72 flex-col
           border-r border-border bg-surface
           transition-transform duration-300
-          lg:sticky lg:top-[76px] lg:z-20 lg:h-[calc(100vh-76px)]
-          lg:translate-x-0
+          lg:sticky lg:top-0 lg:z-20 lg:translate-x-0
           ${
             isOpen
               ? "translate-x-0"
